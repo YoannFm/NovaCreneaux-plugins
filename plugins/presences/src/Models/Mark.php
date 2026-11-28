@@ -10,9 +10,13 @@ class Mark extends Model
 {
     public const PRESENT = 'present';
     public const ABSENT = 'absent';
+    /** Absence justifiee : notee, jamais comptee pour une sanction. */
+    public const EXCUSED = 'excused';
+    public const STATUSES = [self::PRESENT, self::ABSENT, self::EXCUSED];
+    public const NOTE_MAX = 255;
 
     protected $table = 'plugin_presences_marks';
-    protected $fillable = ['reservation_id', 'user_id', 'reservation_date', 'status', 'marked_by', 'sanctioned_at'];
+    protected $fillable = ['reservation_id', 'user_id', 'reservation_date', 'status', 'note', 'marked_by', 'sanctioned_at'];
 
     protected function casts(): array
     {
@@ -24,7 +28,7 @@ class Mark extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** Absences d'un compte pas encore comptees dans une sanction, depuis $since. */
+    /** Absences non justifiees d'un compte pas encore comptees dans une sanction, depuis $since. */
     public function scopeUnsanctionedAbsences(Builder $query, int $userId, string $since): Builder
     {
         return $query->where('user_id', $userId)->where('status', self::ABSENT)->whereNull('sanctioned_at')

@@ -1,22 +1,63 @@
 {
   "id": "presences",
   "name": "Présences",
-  "description": "Faire l'appel de chaque séance, suivre les réservations non honorées et, au choix, avertir ou suspendre automatiquement après plusieurs absences.",
-  "version": "1.0.0",
+  "description": "Faire l'appel de chaque séance sur une seule page : présent, absent ou absent justifié, avec une remarque, et le bilan des absences. Une sanction automatique est possible, désactivée par défaut.",
+  "version": "1.1.0",
   "api": 2,
   "requires_nova": "1.7.0",
-  "authors": ["NovaCreneaux"],
-  "autoload": {"NovaPlugin\\Presences\\": "src/"},
-  "providers": ["NovaPlugin\\Presences\\PresencesProvider"],
-  "permissions": {"appel": "Faire l'appel", "bilan": "Voir le bilan des absences"},
+  "authors": [
+    "NovaCreneaux"
+  ],
+  "autoload": {
+    "NovaPlugin\\Presences\\": "src/"
+  },
+  "providers": [
+    "NovaPlugin\\Presences\\PresencesProvider"
+  ],
+  "permissions": {
+    "appel": "Faire l'appel et voir les absences"
+  },
   "menu": [
-    {"label": "Appel", "icon": "bi-clipboard-check", "route": "admin.plugin.presences.index", "permission": "appel"},
-    {"label": "Absences", "icon": "bi-person-x", "route": "admin.plugin.presences.summary", "permission": "bilan"}
+    {
+      "label": "Appel",
+      "icon": "bi-clipboard-check",
+      "route": "admin.plugin.presences.index",
+      "permission": "appel"
+    }
   ],
   "settings": {
-    "seuil": {"label": "Absences avant une sanction automatique", "type": "number", "default": 0, "min": 0, "max": 20, "help": "0 : aucune sanction automatique. Seules les absences pas encore sanctionnées comptent."},
-    "periode_jours": {"label": "Absences comptées sur (jours)", "type": "number", "default": 30, "min": 7, "max": 365},
-    "sanction": {"label": "Sanction automatique", "type": "select", "options": {"warning": "Avertissement", "ban": "Suspension"}, "default": "warning"},
-    "duree_jours": {"label": "Durée de la suspension (jours)", "type": "number", "default": 7, "min": 1, "max": 90}
+    "sanction": {
+      "label": "Après plusieurs absences non justifiées",
+      "type": "select",
+      "options": {
+        "aucune": "Rien : les absences sont seulement notées",
+        "warning": "Donner un avertissement",
+        "ban": "Suspendre les réservations"
+      },
+      "default": "aucune"
+    },
+    "seuil": {
+      "label": "Nombre d'absences non justifiées avant la sanction",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 20,
+      "help": "Les absences justifiées et celles déjà sanctionnées ne comptent pas."
+    },
+    "periode_jours": {
+      "label": "Absences comptées sur (jours)",
+      "type": "number",
+      "default": 30,
+      "min": 7,
+      "max": 365,
+      "help": "Aussi la période du bilan affiché sous l'appel."
+    },
+    "duree_jours": {
+      "label": "Durée de la suspension (jours)",
+      "type": "number",
+      "default": 7,
+      "min": 1,
+      "max": 90
+    }
   }
 }

@@ -10,7 +10,8 @@ use App\Services\SiteNotifier;
 use NovaPlugin\Presences\Models\Mark;
 
 /**
- * Sanction automatique apres plusieurs absences (reglages de l'extension). Memes regles que la fiche d'un compte :
+ * Sanction automatique apres plusieurs absences non justifiees, si le reglage la demande (par defaut : rien, les
+ * absences sont seulement notees). Memes regles que la fiche d'un compte :
  * seulement un compte que la personne qui fait l'appel gere, jamais une seconde suspension en cours. Les absences
  * comptees ne comptent plus pour la sanction suivante. La personne est prevenue par la cloche du site.
  */
@@ -22,7 +23,9 @@ class AbsencePolicy
     public function apply(User $student, User $staff): ?string
     {
         $threshold = $this->setting('seuil');
-        if ($threshold === 0 || ! $staff->canManage($student) || $student->hasAdminAccess() || $student->is($staff)) {
+        // Seuil 0 : reglage de la version 1.0 qui voulait dire « jamais »
+        if ($this->setting('sanction') === 'aucune' || $threshold < 1
+            || ! $staff->canManage($student) || $student->hasAdminAccess() || $student->is($staff)) {
             return null;
         }
         $absences = Mark::unsanctionedAbsences($student->id, today()->subDays($this->setting('periode_jours') - 1)->toDateString());
@@ -32,7 +35,7 @@ class AbsencePolicy
             return null;
         }
 
-        $reason = "{$count} réservations non honorées en {$this->setting('periode_jours')} jours (appel des présences).";
+        $reason = "{$count} absences non justifiées en {$this->setting('periode_jours')} jours (appel des présences).";
         $until = $isBan ? today()->addDays($this->setting('duree_jours')) : null;
         Sanction::create([
             'user_id' => $student->id, 'admin_id' => $staff->id, 'type' => $isBan ? 'ban' : 'warning',

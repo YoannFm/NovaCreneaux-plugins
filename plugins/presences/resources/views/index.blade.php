@@ -1,23 +1,48 @@
 @extends('layouts.admin')
-@php $pageTitle = 'Appel'; $groupLabel = \App\Support\Customization::get('group_label'); @endphp
+@php
+    $pageTitle = 'Appel';
+    $groupLabel = \App\Support\Customization::get('group_label');
+    $dayUrl = fn ($d) => route('admin.plugin.presences.index', ['date' => $d->toDateString()]);
+    $choices = [
+        \NovaPlugin\Presences\Models\Mark::PRESENT => ['Présent', 'success'],
+        \NovaPlugin\Presences\Models\Mark::ABSENT => ['Absent', 'danger'],
+        \NovaPlugin\Presences\Models\Mark::EXCUSED => ['Justifié', 'primary'],
+        '' => ['Non pointé', 'secondary'],
+    ];
+@endphp
 @section('content')
 
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.plugin.presences.index', ['date' => $day->subDay()->toDateString()]) }}" title="Jour précédent"><i class="bi bi-chevron-left"></i></a>
-    <form method="GET" action="{{ route('admin.plugin.presences.index') }}" class="d-flex gap-2">
-        <input type="date" name="date" value="{{ $day->toDateString() }}" max="{{ today()->toDateString() }}" class="form-control form-control-sm" aria-label="Jour">
-        <button class="btn btn-sm btn-primary">Afficher</button>
-    </form>
-    @if($day->lt(today()))
-        <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.plugin.presences.index', ['date' => $day->addDay()->toDateString()]) }}" title="Jour suivant"><i class="bi bi-chevron-right"></i></a>
-    @endif
-    <span class="ms-sm-2 fw-semibold">{{ ucfirst($day->isoFormat('dddd D MMMM YYYY')) }}</span>
+{{-- Barre de navigation : un jour a la fois, comme le planning des reservations --}}
+<div class="card mb-3">
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ $dayUrl($day->subDay()) }}" class="btn btn-outline-secondary" id="day-prev" title="Jour précédent (flèche gauche)" aria-label="Jour précédent">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <div class="text-center px-2" style="min-width:13rem;">
+                <div class="fw-semibold" style="font-size:1.1rem;">{{ ucfirst($day->isoFormat('dddd D MMMM YYYY')) }}</div>
+                <div class="small text-muted">@if($day->isToday()) Aujourd'hui @elseif($day->isYesterday()) Hier @else &nbsp; @endif</div>
+            </div>
+            @if($day->lt(today()))
+                <a href="{{ $dayUrl($day->addDay()) }}" class="btn btn-outline-secondary" id="day-next" title="Jour suivant (flèche droite)" aria-label="Jour suivant">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+                <a href="{{ $dayUrl(today()) }}" class="btn btn-sm btn-link">Aujourd'hui</a>
+            @else
+                <span class="btn btn-outline-secondary disabled" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+            @endif
+        </div>
+        <form method="GET" class="d-flex align-items-center gap-2" id="day-form">
+            <input type="date" name="date" class="form-control form-control-sm" value="{{ $day->toDateString() }}" max="{{ today()->toDateString() }}" aria-label="Aller à la date" style="width:auto;">
+            <noscript><button type="submit" class="btn btn-sm btn-primary">Afficher</button></noscript>
+        </form>
+    </div>
 </div>
 
 @if($slots->isEmpty())
-    <div class="card"><div class="card-body text-muted">Aucune réservation ce jour-là.</div></div>
+    <div class="card mb-4"><div class="card-body text-muted">Aucune réservation ce jour-là.</div></div>
 @else
-<form method="POST" action="{{ route('admin.plugin.presences.store') }}">
+<form method="POST" action="{{ route('admin.plugin.presences.store') }}" class="mb-4">
     @csrf
     <input type="hidden" name="date" value="{{ $day->toDateString() }}">
     @foreach($slots as $reservations)
@@ -30,20 +55,24 @@
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table mb-0 align-middle">
-                        <thead class="table-light"><tr><th>Nom</th><th>{{ $groupLabel }}</th><th class="text-end">Présence</th></tr></thead>
+                        <thead class="table-light"><tr><th>Nom</th><th>{{ $groupLabel }}</th><th>Présence</th><th style="min-width:14rem">Remarque</th></tr></thead>
                         <tbody>
                         @foreach($reservations->sortBy(fn ($r) => $r->user->name) as $reservation)
-                            @php $current = $marks[$reservation->id] ?? ''; $name = "marks[{$reservation->id}]"; @endphp
+                            @php $mark = $marks[$reservation->id] ?? null; $current = $mark?->status ?? ''; $id = $reservation->id; @endphp
                             <tr>
                                 <td>{{ $reservation->user->name }}</td>
                                 <td class="text-muted">{{ $reservation->user->classe ?: '-' }}</td>
-                                <td class="text-end">
+                                <td class="text-nowrap">
                                     <div class="btn-group btn-group-sm" role="group" aria-label="Présence de {{ $reservation->user->name }}">
-                                        @foreach(['present' => ['Présent', 'success'], 'absent' => ['Absent', 'danger'], '' => ['Non pointé', 'secondary']] as $value => [$label, $color])
-                                            <input type="radio" class="btn-check" name="{{ $name }}" value="{{ $value }}" id="m{{ $reservation->id }}-{{ $value ?: 'none' }}" autocomplete="off" @checked($current === $value)>
-                                            <label class="btn btn-outline-{{ $color }}" for="m{{ $reservation->id }}-{{ $value ?: 'none' }}">{{ $label }}</label>
+                                        @foreach($choices as $value => [$label, $color])
+                                            <input type="radio" class="btn-check" name="marks[{{ $id }}]" value="{{ $value }}" id="m{{ $id }}-{{ $value ?: 'none' }}" autocomplete="off" @checked($current === $value)>
+                                            <label class="btn btn-outline-{{ $color }}" for="m{{ $id }}-{{ $value ?: 'none' }}">{{ $label }}</label>
                                         @endforeach
                                     </div>
+                                </td>
+                                <td>
+                                    <input type="text" name="notes[{{ $id }}]" value="{{ $mark?->note }}" maxlength="{{ \NovaPlugin\Presences\Models\Mark::NOTE_MAX }}"
+                                           class="form-control form-control-sm" placeholder="Justificatif, retard..." aria-label="Remarque pour {{ $reservation->user->name }}">
                                 </td>
                             </tr>
                         @endforeach
@@ -54,7 +83,55 @@
         </div>
     @endforeach
     <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Enregistrer l'appel</button>
+    <span class="small text-muted ms-2">Une ligne « Non pointé » est effacée, remarque comprise.</span>
 </form>
 @endif
 
+<div class="card">
+    <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+        <span class="fw-semibold"><i class="bi bi-person-x me-1"></i> Absences des {{ $summaryDays }} derniers jours</span>
+        <span class="text-muted small">du {{ $day->subDays($summaryDays - 1)->format('d/m/Y') }} au {{ $day->format('d/m/Y') }}</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0 align-middle">
+                <thead class="table-light">
+                    <tr><th>Nom</th><th>{{ $groupLabel }}</th><th class="text-end">Séances pointées</th><th class="text-end">Absences</th><th class="text-end">dont justifiées</th></tr>
+                </thead>
+                <tbody>
+                @forelse($summary as $row)
+                    <tr>
+                        <td>{{ $row['user']->name }}</td>
+                        <td class="text-muted">{{ $row['user']->classe ?: '-' }}</td>
+                        <td class="text-end">{{ $row['marked'] }}</td>
+                        <td class="text-end fw-semibold {{ $row['absent'] ? 'text-danger' : '' }}">{{ $row['absent'] + $row['excused'] }}</td>
+                        <td class="text-end">{{ $row['excused'] }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="text-center text-muted py-4">Aucune absence sur cette période.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+@push('footer-scripts')
+<script>
+(function () {
+    // La date choisie s'affiche aussitot
+    var form = document.getElementById('day-form');
+    form.querySelector('input').addEventListener('change', function () { form.submit(); });
+
+    // Fleches du clavier : jour precedent ou suivant (sauf pendant une saisie)
+    document.addEventListener('keydown', function (event) {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+        if (event.key === 'ArrowLeft') document.getElementById('day-prev').click();
+        if (event.key === 'ArrowRight') document.getElementById('day-next')?.click();
+    });
+})();
+</script>
+@endpush

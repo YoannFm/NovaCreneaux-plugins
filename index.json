@@ -1,0 +1,19 @@
+{
+    "generated_at": "2026-11-28T15:43:14+00:00",
+    "plugins": [
+        {
+            "id": "statistiques",
+            "name": "Statistiques",
+            "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV et bloc du tableau de bord. Aucun nom n'est affiché.",
+            "version": "1.0.0",
+            "author": "NovaCreneaux",
+            "requires_nova": "1.7.0",
+            "permissions": [
+                "Voir les statistiques"
+            ],
+            "tag": "statistiques-1.0.0",
+            "archive": "statistiques-1.0.0.zip",
+            "size": 11828
+        }
+    ]
+}

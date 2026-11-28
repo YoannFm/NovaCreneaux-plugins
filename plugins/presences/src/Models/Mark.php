@@ -1,0 +1,33 @@
+<?php
+
+namespace NovaPlugin\Presences\Models;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+class Mark extends Model
+{
+    public const PRESENT = 'present';
+    public const ABSENT = 'absent';
+
+    protected $table = 'plugin_presences_marks';
+    protected $fillable = ['reservation_id', 'user_id', 'reservation_date', 'status', 'marked_by', 'sanctioned_at'];
+
+    protected function casts(): array
+    {
+        return ['reservation_date' => 'date:Y-m-d', 'sanctioned_at' => 'datetime'];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /** Absences d'un compte pas encore comptees dans une sanction, depuis $since. */
+    public function scopeUnsanctionedAbsences(Builder $query, int $userId, string $since): Builder
+    {
+        return $query->where('user_id', $userId)->where('status', self::ABSENT)->whereNull('sanctioned_at')
+            ->whereDate('reservation_date', '>=', $since);
+    }
+}

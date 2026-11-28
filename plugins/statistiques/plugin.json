@@ -1,10 +1,10 @@
 {
   "id": "statistiques",
   "name": "Statistiques",
-  "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan hebdomadaire par e-mail. Aucun nom n'est affiché.",
-  "version": "1.1.0",
+  "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan par e-mail au rythme choisi. Aucun nom n'est affiché.",
+  "version": "1.2.0",
   "api": 3,
-  "requires_nova": "1.8.0",
+  "requires_nova": "1.8.1",
   "authors": [
     "NovaCreneaux"
   ],
@@ -16,7 +16,7 @@
   ],
   "permissions": {
     "voir": "Voir les statistiques",
-    "bilan": "Recevoir le bilan hebdomadaire par e-mail"
+    "bilan": "Recevoir le bilan par e-mail"
   },
   "menu": [
     {
@@ -48,20 +48,59 @@
       "max": 1825,
       "help": "Les annulations plus anciennes sont effacées chaque nuit. Les réservations ne sont jamais touchées."
     },
+    "bilan_actif": {
+      "label": "Envoyer le bilan par e-mail",
+      "type": "boolean",
+      "default": true,
+      "help": "Aux comptes qui ont la permission « Recevoir le bilan par e-mail » (et ne l'ont pas refusé dans leur profil)."
+    },
+    "bilan_frequence": {
+      "label": "Rythme du bilan",
+      "type": "select",
+      "options": {
+        "semaine": "Chaque semaine",
+        "mois": "Chaque mois, le premier jour choisi du mois"
+      },
+      "default": "semaine"
+    },
+    "bilan_jour": {
+      "label": "Jour d'envoi",
+      "type": "select",
+      "options": {
+        "1": "Lundi",
+        "2": "Mardi",
+        "3": "Mercredi",
+        "4": "Jeudi",
+        "5": "Vendredi",
+        "6": "Samedi",
+        "7": "Dimanche"
+      },
+      "default": "1"
+    },
     "bilan_heure": {
-      "label": "Heure d'envoi du bilan du lundi",
+      "label": "Heure d'envoi",
       "type": "number",
       "default": 7,
       "min": 0,
-      "max": 23,
-      "help": "Le bilan de la semaine passée part le lundi à partir de cette heure, aux comptes qui ont la permission « Recevoir le bilan hebdomadaire »."
+      "max": 23
+    },
+    "bilan_periode": {
+      "label": "Période couverte",
+      "type": "select",
+      "options": {
+        "precedente": "La semaine (ou le mois) précédent, complet",
+        "glissante": "Les 7 (ou 30) jours qui précèdent l'envoi"
+      },
+      "default": "precedente",
+      "help": "Pour un envoi le vendredi, « 7 jours qui précèdent » couvre du vendredi au jeudi."
     }
   },
   "mails": {
     "bilan": {
-      "label": "Bilan hebdomadaire des statistiques",
-      "help": "Chaque lundi, les chiffres de la semaine passée (personnel concerné seulement).",
-      "default": true
+      "label": "Bilan des statistiques",
+      "help": "Les chiffres de la période écoulée, au rythme choisi par l'établissement.",
+      "default": true,
+      "permission": "bilan"
     }
   }
 }

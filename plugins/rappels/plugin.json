@@ -1,0 +1,43 @@
+{
+  "id": "rappels",
+  "name": "Rappels",
+  "description": "Un e-mail rappelle chaque séance réservée, la veille ou le jour même, avec l'heure limite pour annuler. Chacun peut le refuser dans son profil.",
+  "version": "1.0.0",
+  "api": 3,
+  "requires_nova": "1.8.0",
+  "authors": [
+    "NovaCreneaux"
+  ],
+  "autoload": {
+    "NovaPlugin\\Rappels\\": "src/"
+  },
+  "providers": [
+    "NovaPlugin\\Rappels\\RappelsProvider"
+  ],
+  "mails": {
+    "rappel": {
+      "label": "Rappel de mes réservations",
+      "help": "Un e-mail avant chaque séance réservée, avec l'heure limite pour annuler.",
+      "default": true
+    }
+  },
+  "settings": {
+    "moment": {
+      "label": "Envoyer le rappel",
+      "type": "select",
+      "options": {
+        "veille": "La veille de la séance",
+        "jour": "Le jour de la séance"
+      },
+      "default": "veille"
+    },
+    "heure": {
+      "label": "Heure d'envoi",
+      "type": "number",
+      "default": 18,
+      "min": 0,
+      "max": 23,
+      "help": "Les rappels partent à partir de cette heure (planificateur du serveur, vérifié chaque heure)."
+    }
+  }
+}

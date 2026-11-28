@@ -3,12 +3,12 @@
     $pageTitle = 'Appel';
     $groupLabel = \App\Support\Customization::get('group_label');
     $dayUrl = fn ($d) => route('admin.plugin.presences.index', ['date' => $d->toDateString()]);
-    $choices = [
-        \NovaPlugin\Presences\Models\Mark::PRESENT => ['Présent', 'success'],
-        \NovaPlugin\Presences\Models\Mark::ABSENT => ['Absent', 'danger'],
-        \NovaPlugin\Presences\Models\Mark::EXCUSED => ['Justifié', 'primary'],
-        '' => ['Non pointé', 'secondary'],
-    ];
+    // Statut => [libelle, couleur du bouton] ; '' = non pointe
+    $colors = ['present' => 'success', 'absent' => 'danger', 'excused' => 'primary', '' => 'secondary'];
+    $choices = [];
+    foreach (\NovaPlugin\Presences\Models\Mark::LABELS + ['' => \NovaPlugin\Presences\Models\Mark::UNMARKED_LABEL] as $value => $label) {
+        $choices[$value] = [$label, $colors[$value]];
+    }
 @endphp
 @section('content')
 
@@ -35,6 +35,26 @@
         <form method="GET" class="d-flex align-items-center gap-2" id="day-form">
             <input type="date" name="date" class="form-control form-control-sm" value="{{ $day->toDateString() }}" max="{{ today()->toDateString() }}" aria-label="Aller à la date" style="width:auto;">
             <noscript><button type="submit" class="btn btn-sm btn-primary">Afficher</button></noscript>
+        </form>
+        <button type="button" class="btn btn-sm btn-outline-secondary ms-lg-auto" data-bs-toggle="collapse" data-bs-target="#export-panel" aria-expanded="false" aria-controls="export-panel">
+            <i class="bi bi-download me-1"></i> Exporter
+        </button>
+    </div>
+    <div class="collapse border-top" id="export-panel">
+        <form method="GET" action="{{ route('admin.plugin.presences.export') }}" class="card-body row g-2 align-items-end" id="export-form">
+            <div class="col-6 col-md-2"><label class="form-label small" for="export-from">Du</label>
+                <input type="date" id="export-from" name="from" value="{{ $day->toDateString() }}" max="{{ today()->toDateString() }}" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2"><label class="form-label small" for="export-to">Au</label>
+                <input type="date" id="export-to" name="to" value="{{ $day->toDateString() }}" max="{{ today()->toDateString() }}" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2"><label class="form-label small" for="export-format">Format</label>
+                <select id="export-format" name="format" class="form-select form-select-sm">
+                    @foreach(\NovaPlugin\Presences\AttendanceExport::FORMATS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                </select></div>
+            <div class="col-6 col-md-3" id="export-layout-field"><label class="form-label small" for="export-layout">Mise en page du PDF</label>
+                <select id="export-layout" name="layout" class="form-select form-select-sm">
+                    @foreach(\NovaPlugin\Presences\AttendanceExport::LAYOUTS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                </select></div>
+            <div class="col-12 col-md-3"><button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-download me-1"></i> Télécharger</button></div>
         </form>
     </div>
 </div>
@@ -121,6 +141,13 @@
 @push('footer-scripts')
 <script>
 (function () {
+    // La mise en page ne concerne que le PDF
+    var format = document.getElementById('export-format');
+    var layoutField = document.getElementById('export-layout-field');
+    var syncLayout = function () { layoutField.classList.toggle('d-none', format.value !== 'pdf'); };
+    format.addEventListener('change', syncLayout);
+    syncLayout();
+
     // La date choisie s'affiche aussitot
     var form = document.getElementById('day-form');
     form.querySelector('input').addEventListener('change', function () { form.submit(); });

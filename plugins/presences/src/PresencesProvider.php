@@ -15,6 +15,9 @@ class PresencesProvider extends PluginProvider
     {
         $this->loadViews();
         $this->adminRoutes('routes/appel.php', 'appel');
+        foreach (AttendancePdf::documents() as $document) {
+            $this->document(...$document);
+        }
 
         // Rien ne reste d'un compte supprime, ni d'une reservation annulee
         $this->listen(UserDeleted::class, fn (UserDeleted $event) => Mark::where('user_id', $event->user->id)->delete());

@@ -13,6 +13,9 @@ class Mark extends Model
     /** Absence justifiee : notee, jamais comptee pour une sanction. */
     public const EXCUSED = 'excused';
     public const STATUSES = [self::PRESENT, self::ABSENT, self::EXCUSED];
+    /** Libelle de chaque statut (pages, exports) ; une reservation sans ligne est « Non pointé ». */
+    public const LABELS = [self::PRESENT => 'Présent', self::ABSENT => 'Absent', self::EXCUSED => 'Justifié'];
+    public const UNMARKED_LABEL = 'Non pointé';
     public const NOTE_MAX = 255;
 
     protected $table = 'plugin_presences_marks';

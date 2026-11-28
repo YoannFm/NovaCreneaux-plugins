@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-28T16:38:20+00:00",
+    "generated_at": "2026-11-28T20:43:21+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -42,17 +42,16 @@
         {
             "id": "presences",
             "name": "Présences",
-            "description": "Faire l'appel de chaque séance, suivre les réservations non honorées et, au choix, avertir ou suspendre automatiquement après plusieurs absences.",
-            "version": "1.0.0",
+            "description": "Faire l'appel de chaque séance sur une seule page : présent, absent ou absent justifié, avec une remarque, et le bilan des absences. Une sanction automatique est possible, désactivée par défaut.",
+            "version": "1.1.0",
             "author": "NovaCreneaux",
             "requires_nova": "1.7.0",
             "permissions": [
-                "Faire l'appel",
-                "Voir le bilan des absences"
+                "Faire l'appel et voir les absences"
             ],
-            "tag": "presences-1.0.0",
-            "archive": "presences-1.0.0.zip",
-            "size": 8759
+            "tag": "presences-1.1.0",
+            "archive": "presences-1.1.0.zip",
+            "size": 9770
         },
         {
             "id": "rappels",

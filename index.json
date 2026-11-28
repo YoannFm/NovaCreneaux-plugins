@@ -1,6 +1,20 @@
 {
-    "generated_at": "2026-11-28T16:34:21+00:00",
+    "generated_at": "2026-11-28T16:36:17+00:00",
     "plugins": [
+        {
+            "id": "affichage",
+            "name": "Écran d'affichage",
+            "description": "Une page plein écran pour l'écran à l'entrée : places libres de chaque créneau de la journée, mise à jour toute seule. Aucun nom n'est affiché.",
+            "version": "1.0.0",
+            "author": "NovaCreneaux",
+            "requires_nova": "1.8.0",
+            "permissions": [
+                "Gérer l'écran d'affichage"
+            ],
+            "tag": "affichage-1.0.0",
+            "archive": "affichage-1.0.0.zip",
+            "size": 6079
+        },
         {
             "id": "attente",
             "name": "Liste d'attente",

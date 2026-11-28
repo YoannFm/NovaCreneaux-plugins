@@ -13,6 +13,7 @@ class AttenteProvider extends PluginProvider
     public function boot(): void
     {
         $this->loadViews();
+        $this->document(...PlaceFreedMail::document());
         $this->userRoutes('routes/user.php');
 
         $this->listen(ReservationCancelled::class, fn (ReservationCancelled $event) => app(WaitingList::class)->fillFreedPlace($event));

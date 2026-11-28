@@ -1,6 +1,18 @@
 {
-    "generated_at": "2026-11-28T16:32:46+00:00",
+    "generated_at": "2026-11-28T16:34:21+00:00",
     "plugins": [
+        {
+            "id": "attente",
+            "name": "Liste d'attente",
+            "description": "Sur un créneau complet, chacun peut s'inscrire en liste d'attente : dès qu'une place se libère, elle est réservée pour la première personne de la liste, ou celle-ci est prévenue.",
+            "version": "1.0.0",
+            "author": "NovaCreneaux",
+            "requires_nova": "1.8.0",
+            "permissions": [],
+            "tag": "attente-1.0.0",
+            "archive": "attente-1.0.0.zip",
+            "size": 8220
+        },
         {
             "id": "presences",
             "name": "Présences",

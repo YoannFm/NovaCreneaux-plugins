@@ -1,0 +1,19 @@
+{
+  "id": "attente",
+  "name": "Liste d'attente",
+  "description": "Sur un créneau complet, chacun peut s'inscrire en liste d'attente : dès qu'une place se libère, elle est réservée pour la première personne de la liste, ou celle-ci est prévenue.",
+  "version": "1.0.0",
+  "api": 3,
+  "requires_nova": "1.8.0",
+  "authors": ["NovaCreneaux"],
+  "autoload": {"NovaPlugin\\Attente\\": "src/"},
+  "providers": ["NovaPlugin\\Attente\\AttenteProvider"],
+  "account_menu": [{"label": "Liste d'attente", "icon": "bi-hourglass-split", "route": "plugin.attente.index"}],
+  "mails": {
+    "place": {"label": "Place libérée (liste d'attente)", "help": "Quand une place se libère sur un créneau où vous attendez.", "default": true}
+  },
+  "settings": {
+    "mode": {"label": "Quand une place se libère", "type": "select", "options": {"reserver": "La réserver pour la première personne de la liste", "prevenir": "Prévenir la première personne de la liste par e-mail"}, "default": "reserver", "help": "La réservation suit les règles habituelles (limites du rôle, suspension) : une personne qui ne peut plus réserver est passée."},
+    "max_inscriptions": {"label": "Inscriptions en attente par personne", "type": "number", "default": 3, "min": 1, "max": 10}
+  }
+}

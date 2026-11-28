@@ -1,0 +1,15 @@
+{
+  "id": "agenda",
+  "name": "Agenda",
+  "description": "Chacun ajoute ses réservations à son agenda (téléphone, Google Agenda, Outlook) avec une adresse personnelle : les nouvelles réservations et les annulations y apparaissent seules.",
+  "version": "1.0.0",
+  "api": 3,
+  "requires_nova": "1.8.0",
+  "authors": ["NovaCreneaux"],
+  "autoload": {"NovaPlugin\\Agenda\\": "src/"},
+  "providers": ["NovaPlugin\\Agenda\\AgendaProvider"],
+  "account_menu": [{"label": "Mon agenda", "icon": "bi-calendar3", "route": "plugin.agenda.index"}],
+  "settings": {
+    "jours_passes": {"label": "Séances passées gardées dans l'agenda (jours)", "type": "number", "default": 30, "min": 0, "max": 365}
+  }
+}

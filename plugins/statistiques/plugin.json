@@ -1,0 +1,18 @@
+{
+  "id": "statistiques",
+  "name": "Statistiques",
+  "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV et bloc du tableau de bord. Aucun nom n'est affiché.",
+  "version": "1.0.0",
+  "api": 2,
+  "requires_nova": "1.7.0",
+  "authors": ["NovaCreneaux"],
+  "autoload": {"NovaPlugin\\Statistiques\\": "src/"},
+  "providers": ["NovaPlugin\\Statistiques\\StatistiquesProvider"],
+  "permissions": {"voir": "Voir les statistiques"},
+  "menu": [{"label": "Statistiques", "icon": "bi-graph-up", "route": "admin.plugin.statistiques.index", "permission": "voir"}],
+  "settings": {
+    "periode_jours": {"label": "Période affichée par défaut (jours)", "type": "number", "default": 30, "min": 7, "max": 365},
+    "afficher_classes": {"label": "Afficher la répartition par classe", "type": "boolean", "default": true, "help": "Désactivez-la si une classe peut se reconnaître à un petit nombre de réservations."},
+    "conservation_jours": {"label": "Conservation de l'historique des annulations (jours)", "type": "number", "default": 365, "min": 30, "max": 1825, "help": "Les annulations plus anciennes sont effacées chaque nuit. Les réservations ne sont jamais touchées."}
+  }
+}

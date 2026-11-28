@@ -1,0 +1,91 @@
+name: Release
+
+# Publication d'une extension, declenchee par une etiquette <id>-X.Y.Z (identique a plugins/<id>/plugin.json).
+# Construit et signe l'archive, cree la release, puis regenere et signe le catalogue (index.json) sur main.
+on:
+  push:
+    tags: ['*-[0-9]*.[0-9]*.[0-9]*']
+
+permissions:
+  contents: write
+
+# Deux publications en meme temps ecriraient chacune leur index.json : elles passent l'une apres l'autre
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Le depot de travail prive ne publie jamais de release
+    if: github.repository == 'YoannFm/NovaCreneaux-plugins'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: source
+      # Scripts de publication et cle publique des extensions : ceux du site publie, donc ceux que les sites utilisent
+      - uses: actions/checkout@v4
+        with:
+          repository: YoannFm/NovaCreneaux
+          ref: main
+          path: nova
+      - uses: shivammathur/setup-php@15c43e89cdef867065b0213be354c2841860869e
+        with:
+          php-version: '8.3'
+          extensions: sodium, zip
+      - name: Extension et version de l'etiquette
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^([a-z][a-z0-9-]{1,38}[a-z0-9])-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Etiquette invalide : $GITHUB_REF_NAME (attendu : id-X.Y.Z)" >&2
+            exit 1
+          fi
+          echo "PLUGIN_ID=${BASH_REMATCH[1]}" >> "$GITHUB_ENV"
+          echo "VERSION=${BASH_REMATCH[2]}" >> "$GITHUB_ENV"
+      - name: Verifier plugin.json
+        run: |
+          php -r '$m = json_decode((string) file_get_contents($argv[1]), true);
+            if (($m["id"] ?? null) !== $argv[2] || ($m["version"] ?? null) !== $argv[3]) {
+                fwrite(STDERR, "plugin.json ne correspond pas a l etiquette ($argv[2] $argv[3]).\n");
+                exit(1);
+            }' "source/plugins/$PLUGIN_ID/plugin.json" "$PLUGIN_ID" "$VERSION"
+      - name: Construire et signer l'archive
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: php nova/scripts/plugins/pack.php "source/plugins/$PLUGIN_ID" dist
+      - name: Verifier la signature avec la cle publique du site
+        run: php source/scripts/verify-signature.php nova "dist/$PLUGIN_ID-$VERSION.zip"
+      - name: Publier la release
+        run: |
+          gh release create "$GITHUB_REF_NAME" "dist/$PLUGIN_ID-$VERSION.zip" "dist/$PLUGIN_ID-$VERSION.zip.sig" \
+            --repo "$GITHUB_REPOSITORY" --title "$PLUGIN_ID $VERSION" --generate-notes
+      - name: Telecharger la derniere version de chaque extension
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' \
+            | php source/scripts/latest-tags.php > latest-tags.txt
+          while IFS= read -r tag; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir archives --pattern '*.zip' --pattern '*.zip.sig'
+          done < latest-tags.txt
+      - name: Construire et signer le catalogue
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: |
+          php nova/scripts/plugins/catalog.php archives catalog-out
+          php source/scripts/verify-signature.php nova catalog-out/index.json
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Publier le catalogue sur main
+        run: |
+          cp catalog-out/index.json catalog-out/index.json.sig main/
+          cd main
+          git add index.json index.json.sig
+          if git diff --cached --quiet; then
+            echo "Catalogue inchange."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898088+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Catalogue : $PLUGIN_ID $VERSION"
+          git push origin main

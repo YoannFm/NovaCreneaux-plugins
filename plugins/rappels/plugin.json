@@ -2,9 +2,9 @@
   "id": "rappels",
   "name": "Rappels",
   "description": "Un e-mail rappelle chaque séance réservée, la veille ou le jour même, avec l'heure limite pour annuler. Chacun peut le refuser dans son profil.",
-  "version": "1.0.0",
-  "api": 3,
-  "requires_nova": "1.8.0",
+  "version": "1.1.0",
+  "api": 4,
+  "requires_nova": "1.9.0",
   "authors": [
     "NovaCreneaux"
   ],

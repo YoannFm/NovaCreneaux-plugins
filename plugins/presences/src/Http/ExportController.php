@@ -30,6 +30,10 @@ class ExportController extends Controller
         $export = AttendanceExport::between($from, $to);
         $format = $filters['format'] ?? 'pdf';
         $layout = $filters['layout'] ?? 'list';
+        if ($format === 'pdf' && $export->rows->count() > AttendanceExport::MAX_PDF_ROWS) {
+            return redirect()->route('admin.plugin.presences.index')->with('error', "Cette période compte {$export->rows->count()} lignes : "
+                . 'un PDF en accepte ' . AttendanceExport::MAX_PDF_ROWS . ' au plus. Choisissez une période plus courte, ou le format CSV.');
+        }
         ActivityLogger::log('Appel exporté', "{$export->label()}, " . AttendanceExport::FORMATS[$format]);
 
         return match ($format) {

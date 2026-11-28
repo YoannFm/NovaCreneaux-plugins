@@ -22,6 +22,8 @@ final class AttendanceExport
     ];
     /** Une annee scolaire et un peu plus : au-dela, le fichier ne servirait a rien. */
     public const MAX_DAYS = 400;
+    /** Au-dela, le PDF demanderait trop de memoire au serveur (environ 180 Mo pour 1000 lignes) : CSV ou periode plus courte. */
+    public const MAX_PDF_ROWS = 1500;
 
     /** @param  Collection<int, array>  $rows */
     private function __construct(public readonly CarbonImmutable $from, public readonly CarbonImmutable $to, public readonly Collection $rows) {}

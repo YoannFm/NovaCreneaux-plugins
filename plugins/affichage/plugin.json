@@ -1,0 +1,17 @@
+{
+  "id": "affichage",
+  "name": "Écran d'affichage",
+  "description": "Une page plein écran pour l'écran à l'entrée : places libres de chaque créneau de la journée, mise à jour toute seule. Aucun nom n'est affiché.",
+  "version": "1.0.0",
+  "api": 3,
+  "requires_nova": "1.8.0",
+  "authors": ["NovaCreneaux"],
+  "autoload": {"NovaPlugin\\Affichage\\": "src/"},
+  "providers": ["NovaPlugin\\Affichage\\AffichageProvider"],
+  "permissions": {"gerer": "Gérer l'écran d'affichage"},
+  "menu": [{"label": "Écran d'affichage", "icon": "bi-display", "route": "admin.plugin.affichage.index", "permission": "gerer"}],
+  "settings": {
+    "theme": {"label": "Couleurs de l'écran", "type": "select", "options": {"sombre": "Fond sombre", "clair": "Fond clair"}, "default": "sombre"},
+    "actualisation": {"label": "Mise à jour de l'écran (secondes)", "type": "number", "default": 60, "min": 15, "max": 600}
+  }
+}

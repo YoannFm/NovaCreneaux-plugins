@@ -27,6 +27,6 @@ final class WeekSummary
     /** Evolution en pourcentage, ou null si la semaine passee n'a rien a comparer. */
     public function trend(): ?int
     {
-        return $this->lastWeek === 0 ? null : (int) round(($this->thisWeek - $this->lastWeek) * 100 / $this->lastWeek);
+        return Trend::percent($this->thisWeek, $this->lastWeek);
     }
 }

@@ -1,18 +1,67 @@
 {
   "id": "statistiques",
   "name": "Statistiques",
-  "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV et bloc du tableau de bord. Aucun nom n'est affiché.",
-  "version": "1.0.0",
-  "api": 2,
-  "requires_nova": "1.7.0",
-  "authors": ["NovaCreneaux"],
-  "autoload": {"NovaPlugin\\Statistiques\\": "src/"},
-  "providers": ["NovaPlugin\\Statistiques\\StatistiquesProvider"],
-  "permissions": {"voir": "Voir les statistiques"},
-  "menu": [{"label": "Statistiques", "icon": "bi-graph-up", "route": "admin.plugin.statistiques.index", "permission": "voir"}],
+  "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan hebdomadaire par e-mail. Aucun nom n'est affiché.",
+  "version": "1.1.0",
+  "api": 3,
+  "requires_nova": "1.8.0",
+  "authors": [
+    "NovaCreneaux"
+  ],
+  "autoload": {
+    "NovaPlugin\\Statistiques\\": "src/"
+  },
+  "providers": [
+    "NovaPlugin\\Statistiques\\StatistiquesProvider"
+  ],
+  "permissions": {
+    "voir": "Voir les statistiques",
+    "bilan": "Recevoir le bilan hebdomadaire par e-mail"
+  },
+  "menu": [
+    {
+      "label": "Statistiques",
+      "icon": "bi-graph-up",
+      "route": "admin.plugin.statistiques.index",
+      "permission": "voir"
+    }
+  ],
   "settings": {
-    "periode_jours": {"label": "Période affichée par défaut (jours)", "type": "number", "default": 30, "min": 7, "max": 365},
-    "afficher_classes": {"label": "Afficher la répartition par classe", "type": "boolean", "default": true, "help": "Désactivez-la si une classe peut se reconnaître à un petit nombre de réservations."},
-    "conservation_jours": {"label": "Conservation de l'historique des annulations (jours)", "type": "number", "default": 365, "min": 30, "max": 1825, "help": "Les annulations plus anciennes sont effacées chaque nuit. Les réservations ne sont jamais touchées."}
+    "periode_jours": {
+      "label": "Période affichée par défaut (jours)",
+      "type": "number",
+      "default": 30,
+      "min": 7,
+      "max": 365
+    },
+    "afficher_classes": {
+      "label": "Afficher la répartition par classe",
+      "type": "boolean",
+      "default": true,
+      "help": "Désactivez-la si une classe peut se reconnaître à un petit nombre de réservations."
+    },
+    "conservation_jours": {
+      "label": "Conservation de l'historique des annulations (jours)",
+      "type": "number",
+      "default": 365,
+      "min": 30,
+      "max": 1825,
+      "help": "Les annulations plus anciennes sont effacées chaque nuit. Les réservations ne sont jamais touchées."
+    },
+    "bilan_heure": {
+      "label": "Heure d'envoi du bilan du lundi",
+      "type": "number",
+      "default": 7,
+      "min": 0,
+      "max": 23,
+      "help": "Le bilan de la semaine passée part le lundi à partir de cette heure, aux comptes qui ont la permission « Recevoir le bilan hebdomadaire »."
+    }
+  },
+  "mails": {
+    "bilan": {
+      "label": "Bilan hebdomadaire des statistiques",
+      "help": "Chaque lundi, les chiffres de la semaine passée (personnel concerné seulement).",
+      "default": true
+    }
   }
 }

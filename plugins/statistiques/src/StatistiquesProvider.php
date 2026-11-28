@@ -3,6 +3,7 @@
 namespace NovaPlugin\Statistiques;
 
 use App\Events\ReservationCancelled;
+use App\Plugins\Manifest;
 use App\Plugins\PluginProvider;
 use NovaPlugin\Statistiques\Models\Cancellation;
 
@@ -14,7 +15,10 @@ class StatistiquesProvider extends PluginProvider
     public function boot(): void
     {
         $this->loadViews();
+        $this->document(...ReportMail::document());
         $this->adminRoutes('routes/admin.php', 'voir');
+        // Destinataires et envoi immediat : l'administrateur seul decide ou partent les donnees
+        $this->adminRoutes('routes/report.php', Manifest::ADMIN_ONLY);
 
         $this->listen(ReservationCancelled::class, fn (ReservationCancelled $event) => Cancellation::record($event));
 

@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-28T16:36:17+00:00",
+    "generated_at": "2026-11-28T16:38:20+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -14,6 +14,18 @@
             "tag": "affichage-1.0.0",
             "archive": "affichage-1.0.0.zip",
             "size": 6079
+        },
+        {
+            "id": "agenda",
+            "name": "Agenda",
+            "description": "Chacun ajoute ses réservations à son agenda (téléphone, Google Agenda, Outlook) avec une adresse personnelle : les nouvelles réservations et les annulations y apparaissent seules.",
+            "version": "1.0.0",
+            "author": "NovaCreneaux",
+            "requires_nova": "1.8.0",
+            "permissions": [],
+            "tag": "agenda-1.0.0",
+            "archive": "agenda-1.0.0.zip",
+            "size": 6081
         },
         {
             "id": "attente",

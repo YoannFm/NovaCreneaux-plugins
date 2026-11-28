@@ -2,7 +2,7 @@
   "id": "statistiques",
   "name": "Statistiques",
   "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan par e-mail au rythme choisi. Aucun nom n'est affiché.",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "api": 4,
   "requires_nova": "1.9.0",
   "authors": [

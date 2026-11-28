@@ -3,9 +3,11 @@
 namespace NovaPlugin\Statistiques;
 
 use App\Events\ReservationCancelled;
+use App\Events\UserDeleted;
 use App\Plugins\Manifest;
 use App\Plugins\PluginProvider;
 use NovaPlugin\Statistiques\Models\Cancellation;
+use NovaPlugin\Statistiques\Models\Recipient;
 
 class StatistiquesProvider extends PluginProvider
 {
@@ -21,6 +23,8 @@ class StatistiquesProvider extends PluginProvider
         $this->adminRoutes('routes/report.php', Manifest::ADMIN_ONLY);
 
         $this->listen(ReservationCancelled::class, fn (ReservationCancelled $event) => Cancellation::record($event));
+        // L'autre adresse choisie pour un compte supprime ne recoit plus rien et n'est pas gardee
+        $this->listen(UserDeleted::class, fn (UserDeleted $event) => Recipient::where('user_id', $event->user->id)->delete());
 
         $this->dashboardWidget('Fréquentation de la semaine', 'statistiques::widget', 'voir',
             fn () => ['summary' => WeekSummary::current()], 'bi-graph-up');

@@ -8,5 +8,6 @@ Route::prefix('bilan')->name('report.')->controller(ReportController::class)->gr
     Route::put('/comptes', 'updateAccounts')->name('accounts');
     Route::post('/adresses', 'storeExtra')->name('extra.store');
     Route::delete('/adresses/{recipient}', 'destroyExtra')->whereNumber('recipient')->name('extra.destroy');
-    Route::post('/envoyer', 'sendNow')->name('send');
+    // Chaque clic envoie des e-mails : un double clic ou une page rechargee n'en envoie pas des dizaines
+    Route::post('/envoyer', 'sendNow')->middleware('throttle:3,1,statistiques-send')->name('send');
 });

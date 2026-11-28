@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-28T22:01:45+00:00",
+    "generated_at": "2026-11-28T22:02:56+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -57,13 +57,13 @@
             "id": "rappels",
             "name": "Rappels",
             "description": "Un e-mail rappelle chaque séance réservée, la veille ou le jour même, avec l'heure limite pour annuler. Chacun peut le refuser dans son profil.",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "author": "NovaCreneaux",
-            "requires_nova": "1.8.0",
+            "requires_nova": "1.9.0",
             "permissions": [],
-            "tag": "rappels-1.0.0",
-            "archive": "rappels-1.0.0.zip",
-            "size": 3802
+            "tag": "rappels-1.1.0",
+            "archive": "rappels-1.1.0.zip",
+            "size": 4156
         },
         {
             "id": "statistiques",

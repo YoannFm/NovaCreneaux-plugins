@@ -22,6 +22,6 @@ class AttenteProvider extends PluginProvider
             ->where('slot_id', $event->reservation->slot_id)->whereDate('reservation_date', $event->reservation->reservation_date->toDateString())->delete());
         $this->listen(UserDeleted::class, fn (UserDeleted $event) => Entry::where('user_id', $event->user->id)->delete());
 
-        $this->daily('purge', fn () => Entry::whereDate('reservation_date', '<', today()->toDateString())->delete(), '03:40');
+        $this->daily('purge', fn () => Entry::purge(), '03:40');
     }
 }

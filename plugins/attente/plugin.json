@@ -2,7 +2,7 @@
   "id": "attente",
   "name": "Liste d'attente",
   "description": "Sur un créneau complet, chacun peut s'inscrire en liste d'attente : dès qu'une place se libère, elle est réservée pour la première personne de la liste, ou celle-ci est prévenue.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "api": 4,
   "requires_nova": "1.9.0",
   "authors": [

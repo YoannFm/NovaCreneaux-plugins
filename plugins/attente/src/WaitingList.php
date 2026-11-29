@@ -55,7 +55,7 @@ class WaitingList
     /** @return ?string raison du refus, ou null si la personne est inscrite */
     public function join(User $user, Slot $slot, string $date): ?string
     {
-        if (Entry::where('user_id', $user->id)->whereDate('reservation_date', '>=', today()->toDateString())->count() >= $this->setting('max_inscriptions')) {
+        if (Entry::where('user_id', $user->id)->waiting()->count() >= $this->setting('max_inscriptions')) {
             return "Vous attendez déjà sur {$this->setting('max_inscriptions')} créneau(x) : quittez une liste d'attente d'abord.";
         }
         $failure = $this->reservations->checkBookable($user, $slot, $date);

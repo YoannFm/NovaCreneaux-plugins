@@ -29,6 +29,19 @@ class Entry extends Model
         return $this->belongsTo(Slot::class)->withTrashed();
     }
 
+    /** Inscriptions encore utiles : jour pas passe, creneau pas supprime (un creneau supprime n'a plus de place a liberer). */
+    public function scopeWaiting(Builder $query): Builder
+    {
+        return $query->whereDate('reservation_date', '>=', today()->toDateString())
+            ->whereHas('slot', fn (Builder $slot) => $slot->whereNull('deleted_at'));
+    }
+
+    /** Tache quotidienne : retire les inscriptions qui ne servent plus. */
+    public static function purge(): void
+    {
+        self::whereNot(fn (Builder $query) => $query->waiting())->delete();
+    }
+
     /** File d'un creneau un jour donne, dans l'ordre d'arrivee. */
     public function scopeQueue(Builder $query, int $slotId, string $date): Builder
     {

@@ -19,7 +19,7 @@ class WaitingListController extends Controller
         $user = $request->user();
 
         return view('attente::index', [
-            'entries' => Entry::with('slot.resource')->where('user_id', $user->id)->whereDate('reservation_date', '>=', today()->toDateString())
+            'entries' => Entry::with('slot.resource')->where('user_id', $user->id)->waiting()
                 ->orderBy('reservation_date')->get(),
             'full' => $this->list->fullSlotsFor($user),
         ]);

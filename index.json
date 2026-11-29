@@ -1,19 +1,19 @@
 {
-    "generated_at": "2026-11-29T16:55:35+00:00",
+    "generated_at": "2026-11-29T16:56:48+00:00",
     "plugins": [
         {
             "id": "affichage",
             "name": "Écran d'affichage",
-            "description": "Une page plein écran pour l'écran à l'entrée : places libres de chaque créneau de la journée, mise à jour toute seule. Aucun nom n'est affiché.",
-            "version": "1.0.0",
+            "description": "Écran plein écran à afficher à l'entrée (adresse secrète renouvelable) : places libres de chaque créneau du jour, heure, texte défilant. Sa présentation se construit comme une page dans Paramètres > E-mails, PDF et pages (blocs, couleurs, image de fond).",
+            "version": "2.0.0",
             "author": "NovaCreneaux",
-            "requires_nova": "1.8.0",
+            "requires_nova": "1.9.2",
             "permissions": [
                 "Gérer l'écran d'affichage"
             ],
-            "tag": "affichage-1.0.0",
-            "archive": "affichage-1.0.0.zip",
-            "size": 6079
+            "tag": "affichage-2.0.0",
+            "archive": "affichage-2.0.0.zip",
+            "size": 8988
         },
         {
             "id": "agenda",

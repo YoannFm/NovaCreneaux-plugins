@@ -11,6 +11,7 @@ use App\Support\Customization;
 use App\Support\QueryFilters;
 use Illuminate\Http\Request;
 use NovaPlugin\Statistiques\Period;
+use NovaPlugin\Statistiques\ReportRecipients;
 use NovaPlugin\Statistiques\StatisticsReport;
 use NovaPlugin\Statistiques\StatistiquesProvider;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -33,6 +34,8 @@ class StatisticsController extends Controller
                 'Depuis la rentrée' => Period::sinceSchoolYear(),
             ],
             'groupLabel' => Customization::get('group_label'),
+            // Destinataires et envoi immediat : l'administrateur seul decide ou partent les donnees
+            'bilan' => $request->user()->isAdmin() ? ReportRecipients::overview() : null,
         ]);
     }
 

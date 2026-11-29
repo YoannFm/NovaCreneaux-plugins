@@ -11,19 +11,10 @@ use NovaPlugin\Statistiques\Models\Recipient;
 use NovaPlugin\Statistiques\ReportRecipients;
 use NovaPlugin\Statistiques\ScheduledReport;
 
-/** Statistiques > Bilan par e-mail (administrateurs) : destinataires et envoi immediat. */
+/** Section « Bilan par e-mail » de la page des statistiques (administrateurs) : destinataires et envoi immediat. */
 class ReportController extends Controller
 {
     public const SEND_NOW_MAX_DAYS = 366;
-
-    public function index()
-    {
-        return view('statistiques::report', [
-            'accounts' => ReportRecipients::accounts(),
-            'extras' => Recipient::where('mode', Recipient::EXTRA)->orderBy('email')->get(),
-            'addresses' => ReportRecipients::addresses(),
-        ]);
-    }
 
     /** Choix pour chaque compte concerne : son adresse, une autre adresse, ou rien. */
     public function updateAccounts(Request $request): RedirectResponse

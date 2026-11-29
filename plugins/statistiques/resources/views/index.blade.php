@@ -33,6 +33,9 @@
             <a href="{{ route('admin.plugin.statistiques.export', $report->period->query() + array_filter(['resource' => $resource?->id])) }}" class="btn btn-sm btn-outline-primary ms-sm-auto">
                 <i class="bi bi-download"></i> Exporter en CSV
             </a>
+            @if($bilan)
+                <a href="#bilan" class="btn btn-sm btn-outline-secondary"><i class="bi bi-envelope-paper"></i> Bilan par e-mail</a>
+            @endif
         </div>
     </div>
 </div>
@@ -93,5 +96,9 @@
         <div class="col-lg-6">@include('statistiques::_bars', ['title' => 'Par ' . \Illuminate\Support\Str::lcfirst($groupLabel), 'icon' => 'bi-mortarboard', 'counts' => $report->byClass])</div>
     @endif
 </div>
+
+@if($bilan)
+    @include('statistiques::_report', $bilan)
+@endif
 
 @endsection

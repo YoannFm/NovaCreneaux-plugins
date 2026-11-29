@@ -1,6 +1,6 @@
-@extends('layouts.admin')
-@php $pageTitle = 'Bilan par e-mail'; @endphp
-@section('content')
+{{-- Bilan par e-mail (administrateurs) : en bas de la page des statistiques. Variables : $accounts, $extras, $addresses --}}
+<section id="bilan" class="mt-5">
+<h2 class="h4 mb-3"><i class="bi bi-envelope-paper me-1"></i> Bilan par e-mail</h2>
 
 <div class="card mb-4">
     <div class="card-header fw-semibold"><i class="bi bi-send me-1"></i> Envoyer le bilan maintenant</div>
@@ -98,11 +98,14 @@
         </form>
     </div>
 </div>
-
-@endsection
+</section>
 
 @push('footer-scripts')
 <script>
+// Une erreur d'un formulaire du bilan : la page revient en haut, on la montre
+var invalid = document.querySelector('#bilan .is-invalid, #bilan .text-danger');
+if (invalid) invalid.scrollIntoView({ block: 'center' });
+
 // L'autre adresse n'a de sens qu'avec « À une autre adresse »
 document.querySelectorAll('[data-mode]').forEach(function (select) {
     var email = select.closest('tr').querySelector('[data-email]');

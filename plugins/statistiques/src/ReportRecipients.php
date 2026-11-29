@@ -31,10 +31,25 @@ final class ReportRecipients
             ->values();
     }
 
-    /** @return Collection<int, array{email: string, account: bool}> adresses qui recoivent le bilan */
-    public static function addresses(): Collection
+    /** Ce que montre la section « Bilan par e-mail » de la page des statistiques. */
+    public static function overview(): array
     {
-        $fromAccounts = self::accounts()->map(fn (array $row) => match ($row['mode']) {
+        $accounts = self::accounts();
+
+        return [
+            'accounts' => $accounts,
+            'extras' => Recipient::where('mode', Recipient::EXTRA)->orderBy('email')->get(),
+            'addresses' => self::addresses($accounts),
+        ];
+    }
+
+    /**
+     * @param  ?Collection  $accounts  resultat de accounts(), s'il est deja calcule
+     * @return Collection<int, array{email: string, account: bool}> adresses qui recoivent le bilan
+     */
+    public static function addresses(?Collection $accounts = null): Collection
+    {
+        $fromAccounts = ($accounts ?? self::accounts())->map(fn (array $row) => match ($row['mode']) {
             Recipient::SKIP => null,
             // Choix de l'administrateur : une autre boite, que le refus du titulaire (pour la sienne) ne concerne pas
             Recipient::REDIRECT => ['email' => $row['email'], 'account' => false],

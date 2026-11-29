@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-bs-theme="{{ $dark ? 'dark' : 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="refresh" content="{{ $refresh }}">
+    @if($refresh > 0)
+        <meta http-equiv="refresh" content="{{ $refresh }}">
+    @endif
     <meta name="robots" content="noindex">
     <title>{{ setting('app_name', 'NovaCreneaux') }}</title>
     @php
@@ -12,15 +14,15 @@
             : ['bg' => '#f4f5f7', 'card' => '#ffffff', 'text' => '#1a1d23', 'muted' => '#5f6b7a', 'line' => '#e3e6ea'];
     @endphp
     <style>
+        {{-- Variables du theme lues par le modele de la page (couleurs vides = celles de l'ecran, clair ou sombre) --}}
+        :root { --accent: {{ \App\Support\ThemeSettings::value(\App\Support\ThemeSettings::ACCENT) }}; --card-bg: {{ $c['card'] }}; --text-muted: {{ $c['muted'] }}; }
         * { box-sizing: border-box; }
         body { margin: 0; background: {{ $c['bg'] }}; color: {{ $c['text'] }}; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: clamp(16px, 1.6vw, 30px); }
-        header { display: flex; justify-content: space-between; align-items: center; padding: 1.2em 1.6em .6em; gap: 1em; flex-wrap: wrap; }
-        h1 { margin: 0; font-size: 1.6em; }
-        .clock { font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .date { color: {{ $c['muted'] }}; }
-        main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: 1em; padding: 0 1.6em 1.6em; }
-        section { background: {{ $c['card'] }}; border-radius: .6em; padding: .8em 1em; }
-        h2 { margin: 0 0 .5em; font-size: 1.15em; }
+        .screen-clock { font-size: 1.6em; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .screen-date { color: {{ $c['muted'] }}; }
+        .screen-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); gap: 1em; }
+        .screen-board section { background: {{ $c['card'] }}; border-radius: .6em; padding: .8em 1em; }
+        .screen-board h2 { margin: 0 0 .5em; font-size: 1.15em; }
         .slot { display: flex; justify-content: space-between; align-items: center; padding: .45em 0; border-top: 1px solid {{ $c['line'] }}; gap: .6em; }
         .slot.past { opacity: .4; }
         .hours { color: {{ $c['muted'] }}; font-variant-numeric: tabular-nums; }
@@ -29,39 +31,14 @@
         .low { background: #e0a100; color: #1a1d23; }
         .none { background: #c0392b; color: #fff; }
         .muted { color: {{ $c['muted'] }}; }
+        .screen-ticker { overflow: hidden; white-space: nowrap; }
+        .screen-ticker span { display: inline-block; padding-left: 100%; animation: screen-ticker linear infinite; }
+        @keyframes screen-ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+        @media (prefers-reduced-motion: reduce) { .screen-ticker span { animation: none; padding-left: 0; } }
     </style>
 </head>
 <body>
-<header>
-    <h1>{{ setting('app_name', 'NovaCreneaux') }}</h1>
-    <div style="text-align:right">
-        <div class="clock">{{ $now->format('H:i') }}</div>
-        <div class="date">{{ ucfirst($now->isoFormat('dddd D MMMM')) }}</div>
-    </div>
-</header>
-<main>
-    @forelse($rows as $resource)
-        <section>
-            <h2>{{ $resource['name'] }}</h2>
-            @if(! $resource['open'])
-                <p class="muted">Fermé aujourd'hui</p>
-            @else
-                @foreach($resource['slots'] as $slot)
-                    <div class="slot {{ $slot['state'] }}">
-                        <span>{{ $slot['name'] }} <span class="hours">{{ $slot['start'] }} - {{ $slot['end'] }}</span></span>
-                        @if($slot['state'] === 'past')
-                            <span class="muted">Terminé</span>
-                        @else
-                            @php $class = $slot['free'] === 0 ? 'none' : ($slot['free'] * 4 <= $slot['capacity'] ? 'low' : 'ok'); @endphp
-                            <span class="free {{ $class }}">{{ $slot['free'] === 0 ? 'Complet' : $slot['free'] . ' place' . ($slot['free'] > 1 ? 's' : '') }}</span>
-                        @endif
-                    </div>
-                @endforeach
-            @endif
-        </section>
-    @empty
-        <section><p class="muted">Aucune ressource ouverte.</p></section>
-    @endforelse
-</main>
+    {{-- Contenu personnalisable : Paramètres > E-mails, PDF et pages > Écran d'affichage --}}
+    @include('documents.page', ['document' => 'affichage.ecran'])
 </body>
 </html>

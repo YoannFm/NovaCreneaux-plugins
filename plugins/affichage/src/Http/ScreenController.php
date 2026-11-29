@@ -4,11 +4,10 @@ namespace NovaPlugin\Affichage\Http;
 
 use App\Http\Controllers\Controller;
 use App\Plugins\PluginSettings;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use NovaPlugin\Affichage\AffichageProvider;
 use NovaPlugin\Affichage\ScreenToken;
-use NovaPlugin\Affichage\TodayBoard;
+use NovaPlugin\Affichage\ScreenPage;
 
 class ScreenController extends Controller
 {
@@ -17,7 +16,11 @@ class ScreenController extends Controller
     /** Administration : l'adresse a ouvrir sur l'ecran, et son renouvellement. */
     public function admin()
     {
-        return view('affichage::admin', ['url' => route('plugin.affichage.screen', $this->token->current())]);
+        return view('affichage::admin', [
+            'url' => route('plugin.affichage.screen', $this->token->current()),
+            // La presentation se construit dans l'editeur des modeles, reserve aux administrateurs
+            'editUrl' => request()->user()->isAdmin() ? route('admin.documents.edit', 'affichage.ecran') : null,
+        ]);
     }
 
     public function renew(): RedirectResponse
@@ -29,16 +32,11 @@ class ScreenController extends Controller
     }
 
     /** Page publique de l'ecran, seulement avec le bon jeton (sinon 404, comme une adresse qui n'existe pas). */
-    public function show(string $token, TodayBoard $board, PluginSettings $settings)
+    public function show(string $token, PluginSettings $settings)
     {
         abort_unless($this->token->matches($token), 404);
-        $now = CarbonImmutable::now();
 
-        return response()->view('affichage::screen', [
-            'now' => $now,
-            'rows' => $board->rows($now),
-            'dark' => $settings->get(AffichageProvider::ID, 'theme') === 'sombre',
-            'refresh' => $settings->get(AffichageProvider::ID, 'actualisation'),
-        ])->header('X-Robots-Tag', 'noindex');
+        return response()->view('affichage::screen', ScreenPage::viewData((int) $settings->get(AffichageProvider::ID, 'actualisation')))
+            ->header('X-Robots-Tag', 'noindex');
     }
 }

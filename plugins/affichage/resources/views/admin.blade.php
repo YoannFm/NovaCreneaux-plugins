@@ -15,7 +15,10 @@
             @csrf
             <button class="btn btn-outline-danger btn-sm"><i class="bi bi-arrow-repeat"></i> Nouvelle adresse</button>
         </form>
-        <p class="form-text mt-3">Couleurs et fréquence de mise à jour : Extensions &gt; Écran d'affichage &gt; Réglages.</p>
+        <p class="form-text mt-3">Fond clair ou sombre et fréquence de mise à jour : Extensions &gt; Écran d'affichage &gt; Réglages.</p>
+        @if($editUrl)
+            <a href="{{ $editUrl }}" class="btn btn-primary btn-sm"><i class="bi bi-brush"></i> Personnaliser l'écran (blocs, textes, image de fond)</a>
+        @endif
     </div>
 </div>
 @endsection

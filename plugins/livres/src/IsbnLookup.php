@@ -85,7 +85,7 @@ class IsbnLookup
     }
 
     /** Les services donnent une annee ou une date entiere (« March 5, 2007 », « 2007-03-05 ») : seule l'annee est gardee. */
-    private static function year(mixed $date): ?string
+    public static function year(mixed $date): ?string
     {
         return is_string($date) && preg_match('/\b(1[5-9]|20)\d{2}\b/', $date, $match) ? $match[0] : null;
     }

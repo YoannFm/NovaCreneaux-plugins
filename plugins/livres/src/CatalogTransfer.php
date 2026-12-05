@@ -9,8 +9,8 @@ use NovaPlugin\Livres\Models\Book;
 use NovaPlugin\Livres\Models\Copy;
 
 /**
- * Export et import du catalogue d'une ressource en JSON (reprise d'un autre site ou d'un logiciel de gestion : un
- * fichier par ressource). L'import ajoute et met a jour, sans rien supprimer : un livre deja present (meme ISBN, ou a
+ * Export et import du catalogue d'une ressource en JSON (reprise d'un autre site : un fichier par ressource), import
+ * d'un CSV (tableur, logiciel documentaire : `CatalogCsv`). L'import ajoute et met a jour, sans rien supprimer : un livre deja present (meme ISBN, ou a
  * defaut meme titre et meme auteur) prend les valeurs du fichier ; un exemplaire deja connu (meme code) est garde.
  * Tout ou rien : un fichier avec un livre invalide n'importe rien. Les prets ne partent jamais.
  */
@@ -32,16 +32,16 @@ class CatalogTransfer
     }
 
     /**
+     * Fichier JSON (export du site) ou CSV, reconnu a son contenu.
+     *
      * @return array{added: int, updated: int, copies: int}
      * @throws \InvalidArgumentException fichier illisible ou invalide (message pour l'administrateur)
      */
-    public function import(Resource $resource, string $json): array
+    public function import(Resource $resource, string $content): array
     {
-        $data = json_decode($json, true);
-        if (! is_array($data) || ($data['format'] ?? null) !== self::FORMAT || ($data['version'] ?? null) !== self::VERSION) {
-            throw new \InvalidArgumentException('Ce fichier n\'est pas un export de livres.');
-        }
-        $books = self::normalized($data['books'] ?? null);
+        $books = str_starts_with(ltrim($content, "\xEF\xBB\xBF \t\r\n"), '{')
+            ? self::normalized(self::jsonBooks($content), 'livre n°')
+            : self::normalized(CatalogCsv::books($content), 'ligne');
 
         return DB::transaction(function () use ($resource, $books) {
             $report = ['added' => 0, 'updated' => 0, 'copies' => 0];
@@ -61,19 +61,34 @@ class CatalogTransfer
         });
     }
 
-    /** Livres du fichier valides, ISBN normalises ; sinon l'erreur du premier livre refuse. */
-    private static function normalized(mixed $books): array
+    /** @return array<int, mixed> livres du fichier, numerotes a partir de 1 */
+    private static function jsonBooks(string $json): array
     {
+        $data = json_decode($json, true);
+        if (! is_array($data) || ($data['format'] ?? null) !== self::FORMAT || ($data['version'] ?? null) !== self::VERSION) {
+            throw new \InvalidArgumentException('Ce fichier n\'est pas un export de livres.');
+        }
+        $books = $data['books'] ?? null;
         if (! is_array($books) || ! array_is_list($books)) {
             throw new \InvalidArgumentException('Fichier refusé : la liste des livres manque.');
         }
+
+        return $books === [] ? [] : array_combine(range(1, count($books)), $books);
+    }
+
+    /**
+     * Livres du fichier valides, ISBN normalises ; sinon l'erreur du premier livre refuse.
+     * @param array<int, mixed> $books numero du livre ou de sa ligne => livre
+     */
+    private static function normalized(array $books, string $where): array
+    {
         if (count($books) > self::MAX_BOOKS) {
             throw new \InvalidArgumentException('Fichier refusé : ' . self::MAX_BOOKS . ' livres au plus par import.');
         }
         $rules = Book::rules() + ['copies' => ['array', 'max:500'], 'copies.*' => ['required', 'string', 'max:' . Copy::CODE_MAX]];
 
-        return array_map(function (mixed $book, int $index) use ($rules) {
-            $refuse = fn (string $why) => new \InvalidArgumentException('Fichier refusé : livre n° ' . ($index + 1) . ", {$why}");
+        return array_map(function (mixed $book, int $number) use ($rules, $where) {
+            $refuse = fn (string $why) => new \InvalidArgumentException("Fichier refusé : {$where} {$number}, {$why}");
             $row = array_map(self::clean(...), is_array($book) ? array_intersect_key($book, array_flip([...self::FIELDS, 'copies'])) : []);
             if (is_array($row['copies'] ?? null)) {
                 $row['copies'] = array_values(array_unique(array_map(self::clean(...), $row['copies']), SORT_REGULAR));
@@ -96,7 +111,7 @@ class CatalogTransfer
         return is_string($value) ? (trim($value) === '' ? null : trim($value)) : $value;
     }
 
-        private function match(Resource $resource, array $row): Book
+    private function match(Resource $resource, array $row): Book
     {
         $books = fn () => Book::where('resource_id', $resource->id);
         $sameTitle = fn () => $books()->where('title', $row['title'])->where('author', $row['author']);

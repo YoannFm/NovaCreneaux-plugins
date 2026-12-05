@@ -9,14 +9,15 @@ use NovaPlugin\Astuces\Models\CustomTip;
 
 /**
  * Astuces a montrer : celles declarees par le site et les extensions (PluginTips, deja filtrees par permission et
- * condition) moins celles coupees par l'administration, avec le texte qu'elle a pu reecrire, plus celles qu'elle a
+ * condition) moins celles coupees par l'administration, avec le texte et le lien qu'elle a pu changer, plus celles qu'elle a
  * ecrites. Rien pour un compte qui les a masquees dans Mon profil.
  */
 class TipBook
 {
     private const DISABLED = 'plugin_astuces_disabled';
     private const HIDDEN = 'plugin_astuces_hidden';
-    private const TEXTS = 'plugin_astuces_texts';
+    /** Texte et lien choisis ici pour une astuce declaree (table creee pour le texte en 1.1.0) */
+    private const OVERRIDES = 'plugin_astuces_texts';
 
     public function __construct(private PluginTips $tips) {}
 
@@ -27,12 +28,16 @@ class TipBook
             return [];
         }
         $disabled = $this->disabledIds();
-        $texts = $this->texts();
+        $overrides = $this->overrides();
+        $texts = array_column($this->tips->all(), 'text', 'id');
         $declared = [];
         foreach ($this->tips->for($user, $place) as $tip) {
-            if (! in_array($tip['id'], $disabled, true)) {
-                $declared[] = isset($texts[$tip['id']]) ? PluginTips::html($texts[$tip['id']], self::linkOf($tip['html'])) : $tip['html'];
+            if (in_array($tip['id'], $disabled, true)) {
+                continue;
             }
+            $override = $overrides[$tip['id']] ?? null;
+            $declared[] = $override === null ? $tip['html']
+                : TipText::html($override['text'] ?? $texts[$tip['id']], $override['url'] ?? self::linkOf($tip['html']));
         }
         $custom = CustomTip::where('place', $place)->where('is_active', true)->orderBy('id')->get()->map->html()->all();
         $html = [...$declared, ...$custom];
@@ -52,18 +57,26 @@ class TipBook
         return preg_match('/<a href="([^"]*)">/', $html, $match) ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5) : null;
     }
 
-    /** @return array<string, string> identifiant de l'astuce => texte reecrit par l'administration */
-    public function texts(): array
+    /** @return array<string, array{text: ?string, url: ?string}> astuce declaree => texte et lien choisis ici (null : ceux d'origine) */
+    public function overrides(): array
     {
-        return DB::table(self::TEXTS)->pluck('text', 'tip_id')->all();
+        return DB::table(self::OVERRIDES)->get()
+            ->mapWithKeys(fn ($row) => [$row->tip_id => ['text' => $row->text, 'url' => $row->url]])->all();
     }
 
-    /** Texte vide ou null : l'astuce reprend son texte d'origine. */
-    public function setText(string $tipId, ?string $text): void
+    /** Texte ou lien vide : celui d'origine. Les deux vides : l'astuce redevient celle d'origine. */
+    public function setOverride(string $tipId, ?string $text, ?string $url): void
     {
-        $text === null || trim($text) === ''
-            ? DB::table(self::TEXTS)->where('tip_id', $tipId)->delete()
-            : DB::table(self::TEXTS)->updateOrInsert(['tip_id' => $tipId], ['text' => trim($text)]);
+        $text = self::filled($text);
+        $url = self::filled($url);
+        $text === null && $url === null
+            ? DB::table(self::OVERRIDES)->where('tip_id', $tipId)->delete()
+            : DB::table(self::OVERRIDES)->updateOrInsert(['tip_id' => $tipId], ['text' => $text, 'url' => $url]);
+    }
+
+    private static function filled(?string $value): ?string
+    {
+        return $value === null || trim($value) === '' ? null : trim($value);
     }
 
     /** @return list<string> */

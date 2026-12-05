@@ -14,9 +14,10 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use NovaPlugin\Astuces\Models\CustomTip;
 use NovaPlugin\Astuces\TipBook;
+use NovaPlugin\Astuces\TipText;
 use NovaPlugin\Astuces\TipTransfer;
 
-/** Page Astuces de l'administration : astuces du site et des extensions (texte a reecrire, a couper ou remettre) et astuces maison. */
+/** Page Astuces de l'administration : astuces du site et des extensions (texte et lien a changer, a couper ou remettre) et astuces maison. */
 class TipsController extends Controller
 {
     public function __construct(private TipBook $book, private PluginTips $tips) {}
@@ -24,12 +25,12 @@ class TipsController extends Controller
     public function index(PluginManager $plugins): View
     {
         $disabled = $this->book->disabledIds();
-        $texts = $this->book->texts();
+        $overrides = $this->book->overrides();
         $declared = array_map(fn (array $tip) => $tip + [
             // Les astuces sur le site lui-meme sont declarees par cette extension
             'source' => $tip['plugin'] === 'astuces' ? 'Site' : ($plugins->loaded($tip['plugin'])?->name() ?? $tip['plugin']),
             'active' => ! in_array($tip['id'], $disabled, true),
-            'rewritten' => $texts[$tip['id']] ?? null,
+            'override' => $overrides[$tip['id']] ?? ['text' => null, 'url' => null],
         ], $this->tips->all());
 
         return view('astuces::admin', [
@@ -55,18 +56,22 @@ class TipsController extends Controller
         return back()->with('success', 'Astuce modifiée.');
     }
 
-    /** Reecrit le texte d'une astuce du site ou d'une extension (son lien et sa condition restent) ; vide = texte d'origine. */
+    /** Change le texte ou le lien d'une astuce du site ou d'une extension (sa condition reste) ; vide = celui d'origine. */
     public function updateDeclared(Request $request): RedirectResponse
     {
         $data = $request->validateWithBag('texte', [
             'tip' => ['required', 'string', Rule::in(array_column($this->tips->all(), 'id'))],
-            'text' => ['nullable', 'string', 'max:' . PluginTips::TEXT_MAX],
+            'text' => ['nullable', 'string', 'max:' . PluginTips::TEXT_MAX, TipText::textRule()],
+            'url' => TipText::urlRules(),
         ]);
-        $this->book->setText($data['tip'], $data['text'] ?? null);
-        $restored = trim($data['text'] ?? '') === '';
-        ActivityLogger::log($restored ? 'Astuce remise à son texte d\'origine' : 'Astuce modifiée', $data['tip']);
+        // Texte laisse tel quel (champ pre-rempli) : rien a garder, l'astuce suit le texte de son extension
+        $text = $data['text'] ?? null;
+        $text = $text === array_column($this->tips->all(), 'text', 'id')[$data['tip']] ? null : $text;
+        $this->book->setOverride($data['tip'], $text, $data['url'] ?? null);
+        $restored = ! isset($this->book->overrides()[$data['tip']]);
+        ActivityLogger::log($restored ? 'Astuce remise à l\'origine' : 'Astuce modifiée', $data['tip']);
 
-        return back()->with('success', $restored ? 'Texte d\'origine remis.' : 'Astuce modifiée.');
+        return back()->with('success', $restored ? 'Astuce remise à l\'origine.' : 'Astuce modifiée.');
     }
 
     public function toggleDeclared(Request $request): RedirectResponse
@@ -112,7 +117,7 @@ class TipsController extends Controller
         } catch (\InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }
-        $summary = "{$report['added']} ajoutée(s), {$report['kept']} déjà présente(s), {$report['disabled']} coupée(s), {$report['rewritten']} réécrite(s)";
+        $summary = "{$report['added']} ajoutée(s), {$report['kept']} déjà présente(s), {$report['disabled']} coupée(s), {$report['changed']} changée(s)";
         ActivityLogger::log('Astuces importées', $summary);
 
         return back()->with('success', "Import terminé : {$summary}.");

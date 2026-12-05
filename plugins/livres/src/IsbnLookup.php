@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Titre, auteur, editeur et edition d'un livre d'apres son ISBN : Open Library, puis Google Books si le livre n'y est
+ * Titre, auteur, editeur et annee d'edition d'un livre d'apres son ISBN : Open Library, puis Google Books si le livre n'y est
  * pas. Services gratuits et sans cle ; seul l'ISBN leur est envoye. Reponse gardee un jour, « pas trouve » compris,
  * sauf si un service n'a pas repondu (on reessaiera).
  */
@@ -80,7 +80,13 @@ class IsbnLookup
             'title' => $text($title, 255),
             'author' => $text(implode(', ', $authors), 255),
             'publisher' => $text($publisher, 255),
-            'edition' => $text($date, 100),
+            'edition' => self::year($date),
         ];
+    }
+
+    /** Les services donnent une annee ou une date entiere (« March 5, 2007 », « 2007-03-05 ») : seule l'annee est gardee. */
+    private static function year(mixed $date): ?string
+    {
+        return is_string($date) && preg_match('/\b(1[5-9]|20)\d{2}\b/', $date, $match) ? $match[0] : null;
     }
 }

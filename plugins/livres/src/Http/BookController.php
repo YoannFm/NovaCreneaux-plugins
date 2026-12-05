@@ -46,6 +46,19 @@ class BookController extends Controller
             : response()->json($book);
     }
 
+    /**
+     * Apercu de la couverture d'apres l'ISBN, pendant la saisie : l'image passe par le site (le navigateur ne contacte
+     * aucun autre serveur) et reste en cache pour l'enregistrement du livre.
+     */
+    public function isbnCover(Request $request, BookCovers $covers): Response
+    {
+        $isbn = Isbn::normalize(RequestText::get($request, 'isbn'));
+        $image = $isbn === null ? null : $covers->download($isbn);
+        abort_if($image === null, 404);
+
+        return response($image, 200, ['Content-Type' => BookCovers::mime($image), 'Cache-Control' => 'private, max-age=3600', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function store(Request $request, Resource $resource, BookCovers $covers): RedirectResponse
     {
         [$fields, $codes] = $this->validated($request, $resource);
@@ -60,8 +73,7 @@ class BookController extends Controller
     public function update(Request $request, Book $book, BookCovers $covers): RedirectResponse
     {
         [$fields, $codes] = $this->validated($request, $book->resource, $book);
-        // Autre ISBN : sa couverture sera cherchee
-        $book->fill($fields + ($book->isbn === $fields['isbn'] ? [] : ['cover_checked_at' => null]))->save();
+        $book->fill($fields)->save();
         $this->addCopies($book, $codes);
         $this->saveCover($request, $book, $covers);
         ActivityLogger::log('Livre modifié', "{$book->label()} - {$book->resource->name}");
@@ -150,14 +162,14 @@ class BookController extends Controller
         return [$fields, $codes];
     }
 
-    /** Image envoyee, couverture retiree, ou recherche d'apres l'ISBN quand il n'y en a pas encore. */
+    /** Image envoyee, couverture retiree, ou recherche d'apres l'ISBN : quand il n'y en a pas encore, ou pour un autre ISBN. */
     private function saveCover(Request $request, Book $book, BookCovers $covers): void
     {
         if ($request->hasFile('cover')) {
             $covers->upload($book, $request->file('cover'));
         } elseif ($request->boolean('remove_cover')) {
             $covers->remove($book);
-        } elseif ($book->cover === null && $book->cover_checked_at === null) {
+        } elseif (($book->cover === null && $book->cover_checked_at === null) || $book->wasChanged('isbn')) {
             $covers->fetch($book);
         }
     }

@@ -10,6 +10,7 @@ Route::put('/ressources/{resource}', [AdminController::class, 'saveCatalog'])->w
 
 Route::get('/recherche', [BookController::class, 'search'])->middleware('throttle:120,1,livres-search')->name('search');
 Route::get('/isbn', [BookController::class, 'isbn'])->middleware('throttle:30,1,livres-isbn')->name('isbn');
+Route::get('/isbn/couverture', [BookController::class, 'isbnCover'])->middleware('throttle:30,1,livres-isbn-cover')->name('isbn-cover');
 Route::post('/ressources/{resource}/livres', [BookController::class, 'store'])->whereNumber('resource')->name('books.store');
 Route::put('/livres/{book}', [BookController::class, 'update'])->whereNumber('book')->name('books.update');
 Route::delete('/livres/{book}', [BookController::class, 'destroy'])->whereNumber('book')->name('books.destroy');

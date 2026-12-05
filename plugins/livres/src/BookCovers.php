@@ -4,6 +4,7 @@ namespace NovaPlugin\Livres;
 
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use NovaPlugin\Livres\Models\Book;
 
@@ -56,21 +57,43 @@ class BookCovers
     /** Cherche la couverture d'apres l'ISBN ; la recherche est notee, trouvee ou non (`cover_checked_at`). */
     public function fetch(Book $book): bool
     {
-        $found = false;
-        if ($book->isbn !== null) {
-            // Google Books n'est interroge que si Open Library n'a pas la couverture
-            $sources = [fn () => $this->get(sprintf(self::OPEN_LIBRARY, $book->isbn), ['default' => 'false']), fn () => $this->googleThumbnail($book->isbn)];
-            foreach ($sources as $source) {
-                $response = $source();
-                if ($response !== null && $this->replace($book, $response->body())) {
-                    $found = true;
-                    break;
-                }
-            }
-        }
+        $image = $book->isbn === null ? null : $this->download($book->isbn);
+        $found = $image !== null && $this->replace($book, $image);
         $book->forceFill(['cover_checked_at' => now()])->save();
 
         return $found;
+    }
+
+    /**
+     * Image de la couverture d'un ISBN (deja normalise), ou rien. Une image trouvee est gardee une heure : l'apercu du
+     * formulaire puis l'enregistrement du livre ne la telechargent qu'une fois.
+     */
+    public function download(string $isbn): ?string
+    {
+        $key = "plugin-livres-cover-{$isbn}";
+        if (is_string($cached = Cache::get($key))) {
+            return base64_decode($cached);
+        }
+        // Google Books n'est interroge que si Open Library n'a pas la couverture
+        $sources = [fn () => $this->get(sprintf(self::OPEN_LIBRARY, $isbn), ['default' => 'false']), fn () => $this->googleThumbnail($isbn)];
+        foreach ($sources as $source) {
+            $bytes = $source()?->body();
+            if ($bytes !== null && self::extension($bytes) !== null) {
+                Cache::put($key, base64_encode($bytes), now()->addHour());
+
+                return $bytes;
+            }
+        }
+
+        return null;
+    }
+
+    /** Type de l'image (contenu deja verifie par `download` ou `isImage`). */
+    public static function mime(string $bytes): string
+    {
+        $extension = self::extension($bytes);
+
+        return $extension === null ? 'application/octet-stream' : self::MIME[$extension];
     }
 
     /** Tache de chaque heure : quelques couvertures manquantes (livres importes), jamais deux fois le meme livre. */

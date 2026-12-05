@@ -56,7 +56,9 @@
             <div class="col-12">
                 <label class="form-label" for="cover">Couverture</label>
                 <div class="d-flex align-items-center gap-3">
-                    @if($edited)@include('livres::_cover', ['book' => $edited, 'size' => 48])@endif
+                    <span data-cover-slot data-url="{{ route('admin.plugin.livres.isbn-cover') }}" data-isbn="{{ $edited?->isbn }}" data-has-cover="{{ $edited?->cover ? 1 : 0 }}">
+                        @include('livres::_cover', ['book' => $edited ?? new \NovaPlugin\Livres\Models\Book(), 'size' => 48])
+                    </span>
                     <div class="flex-grow-1">
                         <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control @error('cover') is-invalid @enderror">
                         @error('cover')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -67,7 +69,7 @@
                                 <label class="form-check-label small" for="remove_cover">Retirer la couverture</label>
                             </div>
                         @else
-                            <div class="form-text">Facultatif. Sans image, elle est cherchée d'après l'ISBN à l'enregistrement.</div>
+                            <div class="form-text">Facultatif. Sans image, elle est cherchée d'après l'ISBN : « Remplir » la montre tout de suite.</div>
                         @endif
                     </div>
                 </div>
@@ -99,6 +101,36 @@
 (function () {
     var button = document.querySelector('[data-isbn-fill]');
     var status = document.querySelector('[data-isbn-status]');
+    var slot = document.querySelector('[data-cover-slot]');
+    var file = document.getElementById('cover');
+    var original = slot.innerHTML;
+
+    // Apercu de la couverture : l'image choisie, sinon celle trouvee d'apres l'ISBN ; rien trouve = l'apercu d'avant
+    function showCover(src) {
+        var image = document.createElement('img');
+        image.alt = '';
+        image.width = 48;
+        image.height = 72;
+        image.className = 'rounded border flex-shrink-0';
+        image.style.objectFit = 'cover';
+        image.onerror = function () { slot.innerHTML = original; };
+        image.src = src;
+        slot.replaceChildren(image);
+    }
+
+    function showIsbnCover(isbn) {
+        // Une couverture deja enregistree n'est remplacee que pour un autre ISBN (comme a l'enregistrement)
+        if (file.files.length || (slot.dataset.hasCover === '1' && isbn === slot.dataset.isbn)) return;
+        var url = new URL(slot.dataset.url, window.location.href);
+        url.searchParams.set('isbn', isbn);
+        showCover(url);
+    }
+
+    file.addEventListener('change', function () {
+        if (file.files.length) showCover(URL.createObjectURL(file.files[0]));
+        else slot.innerHTML = original;
+    });
+
     button.addEventListener('click', function () {
         var url = new URL(button.dataset.url, window.location.href);
         url.searchParams.set('isbn', document.getElementById('isbn').value);
@@ -111,6 +143,7 @@
                 ['isbn', 'title', 'author', 'publisher', 'edition'].forEach(function (field) {
                     if (result.data[field]) document.getElementById(field).value = result.data[field];
                 });
+                showIsbnCover(result.data.isbn);
                 status.textContent = 'Rempli : vérifiez avant d\'enregistrer.';
             })
             .catch(function () { status.textContent = 'Recherche impossible : remplissez à la main.'; })

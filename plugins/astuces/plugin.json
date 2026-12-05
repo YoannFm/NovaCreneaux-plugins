@@ -1,0 +1,40 @@
+{
+  "id": "astuces",
+  "name": "Astuces",
+  "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, en coupe, et chacun peut les masquer dans Mon profil.",
+  "version": "1.0.0",
+  "api": 6,
+  "requires_nova": "1.10.0",
+  "authors": [
+    "NovaCreneaux"
+  ],
+  "autoload": {
+    "NovaPlugin\\Astuces\\": "src/"
+  },
+  "providers": [
+    "NovaPlugin\\Astuces\\AstucesProvider"
+  ],
+  "permissions": {
+    "gerer": "Gérer les astuces"
+  },
+  "menu": [
+    {
+      "label": "Astuces",
+      "icon": "bi-lightbulb",
+      "route": "admin.plugin.astuces.index",
+      "permission": "gerer"
+    }
+  ],
+  "settings": {
+    "accueil": {
+      "label": "Montrer les astuces sur l'accueil",
+      "type": "boolean",
+      "default": true
+    },
+    "tableau_de_bord": {
+      "label": "Montrer les astuces sur le tableau de bord du personnel",
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

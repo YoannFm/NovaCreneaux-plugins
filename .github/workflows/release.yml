@@ -56,10 +56,21 @@ jobs:
         run: php nova/scripts/plugins/pack.php "source/plugins/$PLUGIN_ID" dist
       - name: Verifier la signature avec la cle publique du site
         run: php source/scripts/verify-signature.php nova "dist/$PLUGIN_ID-$VERSION.zip"
+      - name: Titre et texte de la release
+        # Le commit de la version porte la note : "<id> X.Y.Z : <titre>", puis le texte (script de publication)
+        run: |
+          title=$(git -C source log -1 --format=%s | sed -E "s/^$PLUGIN_ID $VERSION : //")
+          echo "TITLE=$title" >> "$GITHUB_ENV"
+          git -C source log -1 --format=%b > notes.md
+          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' \
+            | grep -E "^$PLUGIN_ID-[0-9]+\.[0-9]+\.[0-9]+$" | grep -vx "$GITHUB_REF_NAME" | sort -V | tail -n 1 || true)
+          if [ -n "$previous" ]; then
+            printf '\n\n**Changelog complet** : https://github.com/%s/compare/%s...%s\n' "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME" >> notes.md
+          fi
       - name: Publier la release
         run: |
           gh release create "$GITHUB_REF_NAME" "dist/$PLUGIN_ID-$VERSION.zip" "dist/$PLUGIN_ID-$VERSION.zip.sig" \
-            --repo "$GITHUB_REPOSITORY" --title "$PLUGIN_ID $VERSION" --generate-notes
+            --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes-file notes.md
       - name: Telecharger la derniere version de chaque extension
         run: |
           gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName' \

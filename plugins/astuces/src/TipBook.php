@@ -82,6 +82,20 @@ class TipBook
         return $value === null || trim($value) === '' ? null : trim($value);
     }
 
+    /** Astuces declarees remises a l'origine : texte, lien et affichage d'origine. @param  list<string>  $tipIds */
+    public function restore(array $tipIds): void
+    {
+        DB::table(self::OVERRIDES)->whereIn('tip_id', $tipIds)->delete();
+        DB::table(self::DISABLED)->whereIn('tip_id', $tipIds)->delete();
+    }
+
+    /** Toutes les astuces declarees remises a l'origine. */
+    public function restoreAll(): void
+    {
+        DB::table(self::OVERRIDES)->delete();
+        DB::table(self::DISABLED)->delete();
+    }
+
     /** @return list<string> */
     public function disabledIds(): array
     {

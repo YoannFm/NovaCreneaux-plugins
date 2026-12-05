@@ -20,7 +20,10 @@
     <div class="card-header"><h5 class="card-title mb-0">{{ $label }}</h5></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th>Astuce</th><th>Origine</th><th class="text-end">Affichée</th></tr></thead>
+            <thead><tr>
+                <th style="width:1%"><input type="checkbox" class="form-check-input" data-astuces-all aria-label="Tout cocher : {{ $label }}"></th>
+                <th>Astuce</th><th>Origine</th><th class="text-end">Affichée</th>
+            </tr></thead>
             <tbody>
             @foreach($declared[$place] ?? [] as $tip)
                 @php
@@ -32,6 +35,7 @@
                     $text = $failed ? old('text') : ($tip['override']['text'] ?? $tip['text']);
                 @endphp
                 <tr>
+                    <td><input type="checkbox" class="form-check-input" name="tips[]" value="{{ $tip['id'] }}" form="astuces-selection" aria-label="Cocher cette astuce"></td>
                     <td>
                         {{ $tip['override']['text'] ?? $tip['text'] }}
                         @if($tip['override']['text'] !== null)<div class="small text-muted">Texte changé ici. D'origine : {{ $tip['text'] }}</div>@endif
@@ -87,6 +91,7 @@
             @foreach($custom->where('place', $place) as $tip)
                 @php $failed = $errors->getBag('astuce' . $tip->id)->any(); @endphp
                 <tr>
+                    <td><input type="checkbox" class="form-check-input" name="tips[]" value="{{ $tip->tipId() }}" form="astuces-selection" aria-label="Cocher cette astuce"></td>
                     <td>
                         {{ $tip->text }}@if($tip->url)<div class="small text-muted">{{ $tip->url }}</div>@endif
                         <div class="collapse{{ $failed ? ' show' : '' }} mt-2" id="edit-astuce-{{ $tip->id }}">
@@ -112,13 +117,33 @@
                 </tr>
             @endforeach
             @if(($declared[$place] ?? collect())->isEmpty() && $custom->where('place', $place)->isEmpty())
-                <tr><td colspan="3" class="text-muted">Aucune astuce.</td></tr>
+                <tr><td colspan="4" class="text-muted">Aucune astuce.</td></tr>
             @endif
             </tbody>
         </table>
     </div>
 </div>
 @endforeach
+
+<div class="card mb-4">
+    <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-trash me-1"></i> Supprimer</h5></div>
+    <div class="card-body">
+        <p class="text-muted small">Une astuce ajoutée ici est effacée. Une astuce du site ou d'une extension vient de son code : elle ne peut pas être
+            effacée, elle revient à l'origine (texte, lien, et de nouveau affichée). Pour qu'elle n'apparaisse plus, mettez « Affichée » sur Non.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <form id="astuces-selection" method="POST" action="{{ route('admin.plugin.astuces.destroy-selection') }}"
+                  onsubmit="return confirm('Supprimer les astuces cochées ?')">
+                @csrf @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Supprimer les astuces cochées</button>
+            </form>
+            <form method="POST" action="{{ route('admin.plugin.astuces.destroy-all') }}"
+                  onsubmit="return confirm('Supprimer toutes les astuces ajoutées ici et remettre les autres à l\'origine ?')">
+                @csrf @method('DELETE')
+                <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i> Tout supprimer</button>
+            </form>
+        </div>
+    </div>
+</div>
 
 <div class="card">
     <div class="card-header"><h5 class="card-title mb-0"><i class="bi bi-plus-circle me-1"></i> Ajouter une astuce</h5></div>
@@ -152,4 +177,12 @@
         </div>
     </div>
 </div>
+<script>
+// Case de l'en-tete : coche ou decoche toutes les astuces de son tableau
+document.querySelectorAll('[data-astuces-all]').forEach(function (all) {
+    all.addEventListener('change', function () {
+        all.closest('table').querySelectorAll('input[name="tips[]"]').forEach(function (box) { box.checked = all.checked; });
+    });
+});
+</script>
 @endsection

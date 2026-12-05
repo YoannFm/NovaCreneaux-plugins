@@ -101,6 +101,35 @@ class TipsController extends Controller
         return back()->with('success', 'Astuce supprimée.');
     }
 
+    /**
+     * Supprime les astuces cochees : celles ajoutees ici sont effacees ; celles du site et des extensions, qui viennent
+     * de leur code, reviennent a l'origine (texte, lien, affichee). Une case inconnue est ignoree.
+     */
+    public function destroySelection(Request $request): RedirectResponse
+    {
+        $custom = CustomTip::all()->keyBy(fn (CustomTip $tip) => $tip->tipId());
+        $known = [...array_column($this->tips->all(), 'id'), ...$custom->keys()];
+        $ids = array_values(array_intersect($known, array_filter((array) $request->input('tips', []), 'is_string')));
+        if ($ids === []) {
+            return back()->with('error', 'Cochez au moins une astuce.');
+        }
+        CustomTip::whereKey($custom->filter(fn (CustomTip $tip) => in_array($tip->tipId(), $ids, true))->modelKeys())->delete();
+        $this->book->restore(array_values(array_diff($ids, $custom->keys()->all())));
+        ActivityLogger::log('Astuces supprimées', count($ids) . ' astuce(s) : ' . Str::limit(implode(', ', $ids), 400));
+
+        return back()->with('success', count($ids) . ' astuce(s) supprimée(s) ou remise(s) à l\'origine.');
+    }
+
+    /** Tout effacer : astuces ajoutees ici supprimees, astuces du site et des extensions remises a l'origine. */
+    public function destroyAll(): RedirectResponse
+    {
+        $deleted = CustomTip::query()->delete();
+        $this->book->restoreAll();
+        ActivityLogger::log('Toutes les astuces supprimées', "{$deleted} astuce(s) ajoutée(s) supprimée(s), les autres remises à l'origine");
+
+        return back()->with('success', 'Astuces ajoutées supprimées, astuces du site et des extensions remises à l\'origine.');
+    }
+
     public function export(TipTransfer $transfer): Response
     {
         ActivityLogger::log('Astuces exportées');

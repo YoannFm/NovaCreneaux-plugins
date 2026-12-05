@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-05T21:14:04+00:00",
+    "generated_at": "2026-12-05T21:52:26+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -30,16 +30,16 @@
         {
             "id": "astuces",
             "name": "Astuces",
-            "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, les réécrit, en coupe, et chacun peut les masquer dans Mon profil.",
-            "version": "1.1.0",
+            "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, change leur texte et leur lien, en coupe, et chacun peut les masquer dans Mon profil.",
+            "version": "1.2.0",
             "author": "NovaCreneaux",
             "requires_nova": "1.10.0",
             "permissions": [
                 "Gérer les astuces"
             ],
-            "tag": "astuces-1.1.0",
-            "archive": "astuces-1.1.0.zip",
-            "size": 15653
+            "tag": "astuces-1.2.0",
+            "archive": "astuces-1.2.0.zip",
+            "size": 18445
         },
         {
             "id": "attente",

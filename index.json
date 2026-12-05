@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-11-29T16:56:48+00:00",
+    "generated_at": "2026-12-05T20:30:36+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -26,6 +26,20 @@
             "tag": "agenda-1.0.0",
             "archive": "agenda-1.0.0.zip",
             "size": 6081
+        },
+        {
+            "id": "astuces",
+            "name": "Astuces",
+            "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, en coupe, et chacun peut les masquer dans Mon profil.",
+            "version": "1.0.0",
+            "author": "NovaCreneaux",
+            "requires_nova": "1.10.0",
+            "permissions": [
+                "Gérer les astuces"
+            ],
+            "tag": "astuces-1.0.0",
+            "archive": "astuces-1.0.0.zip",
+            "size": 11975
         },
         {
             "id": "attente",

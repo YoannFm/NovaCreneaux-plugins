@@ -2,9 +2,9 @@
   "id": "astuces",
   "name": "Astuces",
   "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, change leur texte et leur lien, en coupe, et chacun peut les masquer dans Mon profil.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "api": 6,
-  "requires_nova": "1.10.0",
+  "requires_nova": "1.10.2",
   "authors": [
     "NovaCreneaux"
   ],

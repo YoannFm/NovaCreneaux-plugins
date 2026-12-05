@@ -30,7 +30,7 @@ class TipsController extends Controller
             // Les astuces sur le site lui-meme sont declarees par cette extension
             'source' => $tip['plugin'] === 'astuces' ? 'Site' : ($plugins->loaded($tip['plugin'])?->name() ?? $tip['plugin']),
             'active' => ! in_array($tip['id'], $disabled, true),
-            'override' => $overrides[$tip['id']] ?? ['text' => null, 'url' => null],
+            'override' => $overrides[$tip['id']] ?? ['text' => null, 'url' => null, 'always' => false],
         ], $this->tips->all());
 
         return view('astuces::admin', [
@@ -56,20 +56,25 @@ class TipsController extends Controller
         return back()->with('success', 'Astuce modifiée.');
     }
 
-    /** Change le texte ou le lien d'une astuce du site ou d'une extension (sa condition reste) ; vide = celui d'origine. */
+    /**
+     * Change le texte ou le lien d'une astuce du site ou d'une extension (vide = celui d'origine), et la montre meme quand
+     * sa condition est fausse (`always`, seulement pour une astuce qui en a une). La permission compte toujours.
+     */
     public function updateDeclared(Request $request): RedirectResponse
     {
+        $declared = collect($this->tips->all())->keyBy('id');
         $data = $request->validateWithBag('texte', [
-            'tip' => ['required', 'string', Rule::in(array_column($this->tips->all(), 'id'))],
+            'tip' => ['required', 'string', Rule::in($declared->keys()->all())],
             'text' => ['nullable', 'string', 'max:' . PluginTips::TEXT_MAX, TipText::textRule()],
             'url' => TipText::urlRules(),
+            'always' => ['boolean'],
         ]);
+        $tip = $declared[$data['tip']];
         // Texte laisse tel quel (champ pre-rempli) : rien a garder, l'astuce suit le texte de son extension
-        $text = $data['text'] ?? null;
-        $text = $text === array_column($this->tips->all(), 'text', 'id')[$data['tip']] ? null : $text;
-        $this->book->setOverride($data['tip'], $text, $data['url'] ?? null);
-        $restored = ! isset($this->book->overrides()[$data['tip']]);
-        ActivityLogger::log($restored ? 'Astuce remise à l\'origine' : 'Astuce modifiée', $data['tip']);
+        $text = ($data['text'] ?? null) === $tip['text'] ? null : ($data['text'] ?? null);
+        $this->book->setOverride($tip['id'], $text, $data['url'] ?? null, $tip['conditional'] && ($data['always'] ?? false));
+        $restored = ! isset($this->book->overrides()[$tip['id']]);
+        ActivityLogger::log($restored ? 'Astuce remise à l\'origine' : 'Astuce modifiée', $tip['id']);
 
         return back()->with('success', $restored ? 'Astuce remise à l\'origine.' : 'Astuce modifiée.');
     }

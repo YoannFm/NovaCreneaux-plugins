@@ -9,14 +9,14 @@ use NovaPlugin\Astuces\Models\CustomTip;
 
 /**
  * Astuces a montrer : celles declarees par le site et les extensions (PluginTips, deja filtrees par permission et
- * condition) moins celles coupees par l'administration, avec le texte et le lien qu'elle a pu changer, plus celles qu'elle a
- * ecrites. Rien pour un compte qui les a masquees dans Mon profil.
+ * condition, sauf celles a montrer toujours) moins celles coupees par l'administration, avec le texte et le lien
+ * qu'elle a pu changer, plus celles qu'elle a ecrites. Rien pour un compte qui les a masquees dans Mon profil.
  */
 class TipBook
 {
     private const DISABLED = 'plugin_astuces_disabled';
     private const HIDDEN = 'plugin_astuces_hidden';
-    /** Texte et lien choisis ici pour une astuce declaree (table creee pour le texte en 1.1.0) */
+    /** Texte, lien et affichage choisis ici pour une astuce declaree (table creee pour le texte en 1.1.0) */
     private const OVERRIDES = 'plugin_astuces_texts';
 
     public function __construct(private PluginTips $tips) {}
@@ -30,13 +30,14 @@ class TipBook
         $disabled = $this->disabledIds();
         $overrides = $this->overrides();
         $texts = array_column($this->tips->all(), 'text', 'id');
+        $always = array_keys(array_filter($overrides, fn (array $override) => $override['always']));
         $declared = [];
-        foreach ($this->tips->for($user, $place) as $tip) {
+        foreach ($this->tips->for($user, $place, $always) as $tip) {
             if (in_array($tip['id'], $disabled, true)) {
                 continue;
             }
             $override = $overrides[$tip['id']] ?? null;
-            $declared[] = $override === null ? $tip['html']
+            $declared[] = $override === null || ($override['text'] === null && $override['url'] === null) ? $tip['html']
                 : TipText::html($override['text'] ?? $texts[$tip['id']], $override['url'] ?? self::linkOf($tip['html']));
         }
         $custom = CustomTip::where('place', $place)->where('is_active', true)->orderBy('id')->get()->map->html()->all();
@@ -57,21 +58,24 @@ class TipBook
         return preg_match('/<a href="([^"]*)">/', $html, $match) ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5) : null;
     }
 
-    /** @return array<string, array{text: ?string, url: ?string}> astuce declaree => texte et lien choisis ici (null : ceux d'origine) */
+    /**
+     * @return array<string, array{text: ?string, url: ?string, always: bool}> astuce declaree => texte et lien choisis
+     *         ici (null : ceux d'origine), et montree meme quand sa condition est fausse
+     */
     public function overrides(): array
     {
         return DB::table(self::OVERRIDES)->get()
-            ->mapWithKeys(fn ($row) => [$row->tip_id => ['text' => $row->text, 'url' => $row->url]])->all();
+            ->mapWithKeys(fn ($row) => [$row->tip_id => ['text' => $row->text, 'url' => $row->url, 'always' => (bool) $row->always]])->all();
     }
 
-    /** Texte ou lien vide : celui d'origine. Les deux vides : l'astuce redevient celle d'origine. */
-    public function setOverride(string $tipId, ?string $text, ?string $url): void
+    /** Texte ou lien vide : celui d'origine. Rien de change : l'astuce redevient celle d'origine. */
+    public function setOverride(string $tipId, ?string $text, ?string $url, bool $always = false): void
     {
         $text = self::filled($text);
         $url = self::filled($url);
-        $text === null && $url === null
+        $text === null && $url === null && ! $always
             ? DB::table(self::OVERRIDES)->where('tip_id', $tipId)->delete()
-            : DB::table(self::OVERRIDES)->updateOrInsert(['tip_id' => $tipId], ['text' => $text, 'url' => $url]);
+            : DB::table(self::OVERRIDES)->updateOrInsert(['tip_id' => $tipId], ['text' => $text, 'url' => $url, 'always' => $always]);
     }
 
     private static function filled(?string $value): ?string

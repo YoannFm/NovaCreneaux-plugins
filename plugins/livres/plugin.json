@@ -1,0 +1,91 @@
+{
+  "id": "livres",
+  "name": "Livres",
+  "description": "Un catalogue de livres par ressource (le CDI, une salle) : prêts enregistrés par le personnel ou réservés en ligne, rappels et retards par e-mail, limite par rôle, remplissage par l'ISBN, import et export.",
+  "version": "1.0.0",
+  "api": 6,
+  "requires_nova": "1.10.0",
+  "authors": [
+    "NovaCreneaux"
+  ],
+  "autoload": {
+    "NovaPlugin\\Livres\\": "src/"
+  },
+  "providers": [
+    "NovaPlugin\\Livres\\LivresProvider"
+  ],
+  "permissions": {
+    "gerer": "Gérer les livres et les prêts"
+  },
+  "menu": [
+    {
+      "label": "Livres",
+      "icon": "bi-book",
+      "route": "admin.plugin.livres.index",
+      "permission": "gerer"
+    }
+  ],
+  "account_menu": [
+    {
+      "label": "Livres",
+      "icon": "bi-book",
+      "route": "plugin.livres.index"
+    }
+  ],
+  "mails": {
+    "reservation": {
+      "label": "Réservation d'un livre",
+      "help": "Quand vous réservez un livre en ligne, avec la date limite pour venir le chercher.",
+      "default": true
+    },
+    "rappel": {
+      "label": "Rappel avant la date de retour d'un livre",
+      "help": "Quelques jours avant la date à laquelle un livre emprunté doit être rendu.",
+      "default": true
+    }
+  },
+  "settings": {
+    "max_par_defaut": {
+      "label": "Livres en même temps par personne",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 50,
+      "help": "Prêts et réservations en cours. Une limite propre à un rôle se règle sur la page Livres (administrateurs)."
+    },
+    "bloquer_retard": {
+      "label": "Un retard bloque les réservations en ligne",
+      "type": "boolean",
+      "default": true,
+      "help": "Tant qu'un livre n'est pas rendu après sa date de retour, la personne ne peut plus en réserver."
+    },
+    "rappel_jours": {
+      "label": "Rappel avant la date de retour (jours)",
+      "type": "number",
+      "default": 2,
+      "min": 0,
+      "max": 30,
+      "help": "0 : pas de rappel. Chacun peut aussi le refuser dans Mon profil > E-mails."
+    },
+    "envoyer_retard": {
+      "label": "Prévenir par e-mail d'un retard",
+      "type": "boolean",
+      "default": true
+    },
+    "relance_jours": {
+      "label": "Relancer un retard tous les (jours)",
+      "type": "number",
+      "default": 7,
+      "min": 0,
+      "max": 60,
+      "help": "0 : un seul e-mail de retard."
+    },
+    "conservation_jours": {
+      "label": "Garder l'historique des prêts terminés (jours)",
+      "type": "number",
+      "default": 365,
+      "min": 30,
+      "max": 3650
+    }
+  }
+}

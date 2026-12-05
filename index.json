@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-05T23:25:57+00:00",
+    "generated_at": "2026-12-05T23:57:04+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -57,15 +57,15 @@
             "id": "livres",
             "name": "Livres",
             "description": "Un catalogue de livres par ressource (le CDI, une salle) : prêts enregistrés par le personnel ou réservés en ligne, rappels et retards par e-mail, limite par rôle, remplissage par l'ISBN, import et export.",
-            "version": "1.1.1",
+            "version": "1.2.0",
             "author": "NovaCreneaux",
-            "requires_nova": "1.10.0",
+            "requires_nova": "1.10.4",
             "permissions": [
                 "Gérer les livres et les prêts"
             ],
-            "tag": "livres-1.1.1",
-            "archive": "livres-1.1.1.zip",
-            "size": 47923
+            "tag": "livres-1.2.0",
+            "archive": "livres-1.2.0.zip",
+            "size": 50459
         },
         {
             "id": "presences",

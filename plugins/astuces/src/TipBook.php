@@ -3,23 +3,25 @@
 namespace NovaPlugin\Astuces;
 
 use App\Models\User;
+use App\Plugins\PluginSettings;
 use App\Plugins\PluginTips;
 use Illuminate\Support\Facades\DB;
 use NovaPlugin\Astuces\Models\CustomTip;
 
 /**
- * Astuces a montrer : celles declarees par le site et les extensions (PluginTips, deja filtrees par permission et
- * condition, sauf celles a montrer toujours) moins celles coupees par l'administration, avec le texte et le lien
- * qu'elle a pu changer, plus celles qu'elle a ecrites. Rien pour un compte qui les a masquees dans Mon profil.
+ * Astuces a montrer : celles declarees par le site et les extensions (PluginTips, deja filtrees par permission, et
+ * par condition si le reglage `se_cacher` le veut) moins celles coupees par l'administration, avec le texte et le lien
+ * qu'elle a pu changer, plus celles qu'elle a ecrites. Rien pour un compte qui les a masquees dans Mon profil, tant que
+ * le reglage `profil` laisse ce choix a chacun.
  */
 class TipBook
 {
     private const DISABLED = 'plugin_astuces_disabled';
     private const HIDDEN = 'plugin_astuces_hidden';
-    /** Texte, lien et affichage choisis ici pour une astuce declaree (table creee pour le texte en 1.1.0) */
+    /** Texte et lien choisis ici pour une astuce declaree (table creee pour le texte en 1.1.0) */
     private const OVERRIDES = 'plugin_astuces_texts';
 
-    public function __construct(private PluginTips $tips) {}
+    public function __construct(private PluginTips $tips, private PluginSettings $settings) {}
 
     /** @return list<string> HTML echappe de chaque astuce : melange, ou celles declarees puis celles ecrites ici ($shuffle faux) */
     public function shownFor(User $user, string $place, bool $shuffle = true): array
@@ -30,7 +32,8 @@ class TipBook
         $disabled = $this->disabledIds();
         $overrides = $this->overrides();
         $texts = array_column($this->tips->all(), 'text', 'id');
-        $always = array_keys(array_filter($overrides, fn (array $override) => $override['always']));
+        // Astuces qui ne se cachent pas : leur condition est ignoree, jamais leur permission
+        $always = $this->settings->get('astuces', 'se_cacher') ? [] : array_keys($texts);
         $declared = [];
         foreach ($this->tips->for($user, $place, $always) as $tip) {
             if (in_array($tip['id'], $disabled, true)) {
@@ -58,24 +61,20 @@ class TipBook
         return preg_match('/<a href="([^"]*)">/', $html, $match) ? html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5) : null;
     }
 
-    /**
-     * @return array<string, array{text: ?string, url: ?string, always: bool}> astuce declaree => texte et lien choisis
-     *         ici (null : ceux d'origine), et montree meme quand sa condition est fausse
-     */
+    /** @return array<string, array{text: ?string, url: ?string}> astuce declaree => texte et lien choisis ici (null : ceux d'origine) */
     public function overrides(): array
     {
-        return DB::table(self::OVERRIDES)->get()
-            ->mapWithKeys(fn ($row) => [$row->tip_id => ['text' => $row->text, 'url' => $row->url, 'always' => (bool) $row->always]])->all();
+        return DB::table(self::OVERRIDES)->get()->mapWithKeys(fn ($row) => [$row->tip_id => ['text' => $row->text, 'url' => $row->url]])->all();
     }
 
     /** Texte ou lien vide : celui d'origine. Rien de change : l'astuce redevient celle d'origine. */
-    public function setOverride(string $tipId, ?string $text, ?string $url, bool $always = false): void
+    public function setOverride(string $tipId, ?string $text, ?string $url): void
     {
         $text = self::filled($text);
         $url = self::filled($url);
-        $text === null && $url === null && ! $always
+        $text === null && $url === null
             ? DB::table(self::OVERRIDES)->where('tip_id', $tipId)->delete()
-            : DB::table(self::OVERRIDES)->updateOrInsert(['tip_id' => $tipId], ['text' => $text, 'url' => $url, 'always' => $always]);
+            : DB::table(self::OVERRIDES)->updateOrInsert(['tip_id' => $tipId], ['text' => $text, 'url' => $url]);
     }
 
     private static function filled(?string $value): ?string
@@ -94,9 +93,16 @@ class TipBook
         $disabled ? DB::table(self::DISABLED)->insertOrIgnore(['tip_id' => $tipId]) : DB::table(self::DISABLED)->where('tip_id', $tipId)->delete();
     }
 
+    /** Chacun peut-il masquer les astuces dans Mon profil (reglage `profil`) ? */
+    public function choiceInProfile(): bool
+    {
+        return (bool) $this->settings->get('astuces', 'profil');
+    }
+
+    /** Astuces masquees par le compte ; sans effet tant que le choix n'est plus laisse a chacun (il est garde). */
     public function hiddenFor(User $user): bool
     {
-        return DB::table(self::HIDDEN)->where('user_id', $user->id)->exists();
+        return $this->choiceInProfile() && DB::table(self::HIDDEN)->where('user_id', $user->id)->exists();
     }
 
     public function setHidden(User $user, bool $hidden): void

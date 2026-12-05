@@ -23,7 +23,8 @@ class AstucesProvider extends PluginProvider
         $this->homeWidget('Le saviez-vous ?', 'astuces::widget', fn (User $user) => $this->widget($user, PluginTips::HOME, 'accueil'), 'bi-lightbulb');
         $this->dashboardWidget('Le saviez-vous ?', 'astuces::widget', null,
             fn (User $user) => $this->widget($user, PluginTips::ADMIN, 'tableau_de_bord'), 'bi-lightbulb');
-        $this->profileWidget('Astuces', 'astuces::profile', fn (User $user) => ['shown' => ! $book()->hiddenFor($user)], 'bi-lightbulb');
+        $this->profileWidget('Astuces', 'astuces::profile',
+            fn (User $user) => ['choice' => $book()->choiceInProfile(), 'shown' => ! $book()->hiddenFor($user)], 'bi-lightbulb');
 
         $this->listen(UserDeleted::class, fn (UserDeleted $event) => $book()->forget($event->user->id));
     }

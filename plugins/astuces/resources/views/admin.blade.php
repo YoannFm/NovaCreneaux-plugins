@@ -8,10 +8,10 @@
 <p class="text-muted">
     Les astuces « Le saviez-vous ? » s'affichent une à la fois, avec des flèches pour passer aux autres : sur l'accueil pour chacun,
     sur le tableau de bord pour le personnel. Une astuce sans objet pour la personne (double authentification déjà activée,
-    page qui ne lui est pas ouverte) ne lui est pas montrée. Chacun peut masquer les astuces dans Mon profil.
-    Le crayon modifie une astuce.
+    page qui ne lui est pas ouverte) ne lui est pas montrée. Le crayon modifie une astuce.
     @if(auth()->user()->isAdmin())
-        L'ordre des astuces et le défilement automatique se règlent dans les <a href="{{ route('admin.plugins.settings', 'astuces') }}">réglages de l'extension</a>.
+        L'ordre des astuces, le défilement automatique, les astuces qui se cachent quand elles ne servent plus et le choix laissé
+        à chacun dans Mon profil se règlent dans les <a href="{{ route('admin.plugins.settings', 'astuces') }}">réglages de l'extension</a>.
     @endif
 </p>
 
@@ -27,7 +27,7 @@
                     $row = 'astuce-' . str_replace('.', '-', $tip['id']);
                     $failed = $errors->getBag('texte')->any() && old('tip') === $tip['id'];
                     $bag = $errors->getBag('texte');
-                    $changed = $tip['override']['text'] !== null || $tip['override']['url'] !== null || $tip['override']['always'];
+                    $changed = $tip['override']['text'] !== null || $tip['override']['url'] !== null;
                     $url = $failed ? old('url') : $tip['override']['url'];
                     $text = $failed ? old('text') : ($tip['override']['text'] ?? $tip['text']);
                 @endphp
@@ -36,7 +36,6 @@
                         {{ $tip['override']['text'] ?? $tip['text'] }}
                         @if($tip['override']['text'] !== null)<div class="small text-muted">Texte changé ici. D'origine : {{ $tip['text'] }}</div>@endif
                         @if($tip['override']['url'] !== null)<div class="small text-muted">Lien changé ici : {{ $tip['override']['url'] }}</div>@endif
-                        @if($tip['override']['always'])<div class="small text-muted">Toujours affichée, même quand elle ne sert plus.</div>@endif
                         <div class="collapse{{ $failed ? ' show' : '' }} mt-2" id="{{ $row }}-edit">
                             <form method="POST" action="{{ route('admin.plugin.astuces.declared.update') }}" class="row g-2">
                                 @csrf @method('PUT')
@@ -55,17 +54,6 @@
                                     <div class="form-text">Adresse web (https://exemple.fr/page), page du site (/p/reglement) ou $BASEURL/... Vide : lien d'origine.</div>
                                     @if($failed && $bag->has('url'))<div class="invalid-feedback">{{ $bag->first('url') }}</div>@endif
                                 </div>
-                                @if($tip['conditional'])
-                                <div class="col-12">
-                                    <input type="hidden" name="always" value="0">
-                                    <div class="form-check">
-                                        <input type="checkbox" class="form-check-input" id="{{ $row }}-always" name="always" value="1"
-                                               @checked($failed ? old('always') : $tip['override']['always'])>
-                                        <label class="form-check-label" for="{{ $row }}-always">Toujours afficher</label>
-                                    </div>
-                                    <div class="form-text">Cette astuce se cache quand elle ne sert plus à la personne (par exemple, une fonction déjà activée). Cochée, elle reste affichée. Elle reste cachée à qui n'a pas accès à la page qu'elle indique.</div>
-                                </div>
-                                @endif
                                 @if($failed && $bag->has('tip'))<div class="col-12 text-danger small">{{ $bag->first('tip') }}</div>@endif
                                 <div class="col-12 d-flex gap-2">
                                     <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>

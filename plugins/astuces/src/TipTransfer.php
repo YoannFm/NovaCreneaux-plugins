@@ -9,8 +9,8 @@ use NovaPlugin\Astuces\Models\CustomTip;
 
 /**
  * Export et import des astuces en JSON : astuces ajoutees par l'administration, astuces coupees, et pour celles du site
- * et des extensions les textes et liens changes et l'affichage permanent (`texts` depuis 1.1.0, `links` depuis 1.2.0,
- * `always` depuis 1.2.1 : un fichier plus ancien n'en a pas), pour reprendre les memes sur un autre site. L'import
+ * et des extensions les textes et liens changes (`texts` depuis 1.1.0, `links` depuis 1.2.0 : un fichier plus ancien
+ * n'en a pas ; `always` de 1.2.1 est ignore, remplace par le reglage `se_cacher`), pour reprendre les memes sur un autre site. L'import
  * ajoute sans rien supprimer : une astuce deja presente (meme endroit, meme texte) et une astuce deja changee sur ce
  * site sont gardees telles quelles. Tout ou rien : un fichier avec une astuce invalide n'importe rien.
  */
@@ -37,7 +37,7 @@ class TipTransfer
         ];
     }
 
-    /** @return array{texts: array<string, string>, links: array<string, string>, always: list<string>} choix faits ici, par astuce */
+    /** @return array{texts: array<string, string>, links: array<string, string>} choix faits ici, par astuce */
     private function overridesExport(): array
     {
         $overrides = array_filter($this->book->overrides(), self::isShared(...), ARRAY_FILTER_USE_KEY);
@@ -45,7 +45,6 @@ class TipTransfer
         return [
             'texts' => array_filter(array_map(fn (array $override) => $override['text'], $overrides)),
             'links' => array_filter(array_map(fn (array $override) => $override['url'], $overrides)),
-            'always' => array_keys(array_filter($overrides, fn (array $override) => $override['always'])),
         ];
     }
 
@@ -80,10 +79,8 @@ class TipTransfer
             'texts.*' => ['string', 'max:' . PluginTips::TEXT_MAX, 'regex:/\S/', TipText::textRule()],
             'links' => ['sometimes', 'array', 'max:' . self::MAX_TIPS],
             'links.*' => array_values(array_diff(TipText::urlRules(), ['nullable'])),
-            'always' => ['sometimes', 'array', 'max:' . self::MAX_TIPS],
-            'always.*' => ['string', 'regex:' . self::ID_REGEX],
         ] + collect(CustomTip::rules())->mapWithKeys(fn ($rules, $field) => ["tips.*.{$field}" => $rules])->all());
-        $overridden = [...array_keys($data['texts'] ?? []), ...array_keys($data['links'] ?? []), ...($data['always'] ?? [])];
+        $overridden = [...array_keys($data['texts'] ?? []), ...array_keys($data['links'] ?? [])];
         $badIds = array_filter($overridden, fn ($id) => ! is_string($id) || ! preg_match(self::ID_REGEX, $id));
         if ($validator->fails() || $badIds !== []) {
             throw new \InvalidArgumentException('Fichier refusé : ' . ($validator->errors()->first() ?: 'identifiant d\'astuce invalide.'));
@@ -101,7 +98,7 @@ class TipTransfer
                 $report['disabled']++;
             }
             foreach (array_diff(self::sharedIds(array_unique($overridden)), array_keys($this->book->overrides())) as $id) {
-                $this->book->setOverride($id, $data['texts'][$id] ?? null, $data['links'][$id] ?? null, in_array($id, $data['always'] ?? [], true));
+                $this->book->setOverride($id, $data['texts'][$id] ?? null, $data['links'][$id] ?? null);
                 $report['changed']++;
             }
 

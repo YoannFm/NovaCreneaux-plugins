@@ -1,8 +1,8 @@
 {
   "id": "astuces",
   "name": "Astuces",
-  "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, change leur texte et leur lien, en coupe, et chacun peut les masquer dans Mon profil.",
-  "version": "1.2.1",
+  "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec des flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, change leur texte et leur lien, en coupe, et peut laisser chacun les masquer dans Mon profil.",
+  "version": "1.3.0",
   "api": 6,
   "requires_nova": "1.10.2",
   "authors": [
@@ -33,6 +33,18 @@
     },
     "tableau_de_bord": {
       "label": "Montrer les astuces sur le tableau de bord du personnel",
+      "type": "boolean",
+      "default": true
+    },
+    "se_cacher": {
+      "label": "Cacher une astuce quand elle ne sert plus",
+      "help": "Par exemple l'astuce sur la double authentification, pour qui l'a déjà activée. Décoché : ces astuces restent affichées. Une astuce reste toujours cachée à qui n'a pas accès à la page qu'elle indique.",
+      "type": "boolean",
+      "default": true
+    },
+    "profil": {
+      "label": "Chacun peut masquer les astuces dans Mon profil",
+      "help": "Décoché : la carte Astuces disparaît de Mon profil et les astuces s'affichent pour tout le monde. Les choix déjà faits sont gardés et reviennent si la case est cochée de nouveau.",
       "type": "boolean",
       "default": true
     },

@@ -1,4 +1,5 @@
-{{-- Carte Astuces de Mon profil. Variable : $shown --}}
+{{-- Carte Astuces de Mon profil. Variables : $choice (choix laisse a chacun ; sinon vue vide, donc pas de carte), $shown --}}
+@if($choice)
 @if(session('status') === 'astuces-updated')
     <div class="alert alert-success alert-dismissible">
         <i class="bi bi-check-circle me-1"></i> Choix enregistré.
@@ -14,3 +15,4 @@
     </div>
     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i> Enregistrer</button>
 </form>
+@endif

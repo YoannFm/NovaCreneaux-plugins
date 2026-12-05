@@ -53,9 +53,9 @@ class ShelfController extends Controller
     }
 
     /** Couverture d'un livre ; le nom change avec le fichier : cache d'un an. */
-    public function cover(string $name, BookCovers $covers): BinaryFileResponse
+    public function cover(string $address, BookCovers $covers): BinaryFileResponse
     {
-        $path = $covers->path($name);
+        $path = $covers->find($address);
         abort_if($path === null, 404);
 
         return response()->file($path, ['Cache-Control' => 'private, max-age=31536000, immutable', 'X-Content-Type-Options' => 'nosniff']);

@@ -5,6 +5,7 @@ namespace NovaPlugin\Livres\Models;
 use App\Models\Resource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use NovaPlugin\Livres\BookCovers;
 use NovaPlugin\Livres\Isbn;
 
 class Book extends Model
@@ -79,7 +80,7 @@ class Book extends Model
 
     public function coverUrl(): ?string
     {
-        return $this->cover === null ? null : route('plugin.livres.cover', $this->cover);
+        return $this->cover === null ? null : route('plugin.livres.cover', BookCovers::address($this->cover));
     }
 
     public function label(): string

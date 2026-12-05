@@ -12,6 +12,9 @@ use NovaPlugin\Livres\Models\Book;
  * Couvertures des livres, gardees sur le serveur et servies par le site : le navigateur des visiteurs ne contacte
  * aucun autre serveur. Telechargees d'apres l'ISBN (Open Library, puis la vignette de Google Books) ou envoyees par
  * le personnel. Un fichier n'est garde que si son contenu est une image (le nom envoye ne compte pas).
+ *
+ * L'adresse d'une couverture est son nom sans extension : un serveur web qui sert lui-meme les adresses en .jpg ou
+ * .png (fichiers statiques) repondait 404 sans passer par le site. Le nom complet reste accepte (adresses de 1.1.0).
  */
 class BookCovers
 {
@@ -21,6 +24,8 @@ class BookCovers
     public const GOOGLE_HOSTS = ['books.google.com', 'books.googleusercontent.com'];
     private const MIME = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp'];
     public const NAME = 'cover_[a-f0-9]{16}\.(jpg|png|gif|webp)';
+    /** Adresse d'une couverture dans une route : son nom, avec ou sans extension */
+    public const ADDRESS = 'cover_[a-f0-9]{16}(\.(jpg|png|gif|webp))?';
     private const TIMEOUT = 5;
 
     public function __construct(private string $directory) {}
@@ -33,6 +38,25 @@ class BookCovers
         $path = "{$this->directory}/{$name}";
 
         return is_file($path) ? $path : null;
+    }
+
+    /** Adresse d'une couverture : son nom sans extension. */
+    public static function address(string $name): string
+    {
+        return pathinfo($name, PATHINFO_FILENAME);
+    }
+
+    /** Fichier d'une adresse (avec ou sans extension), ou null s'il n'existe pas. */
+    public function find(string $address): ?string
+    {
+        $names = str_contains($address, '.') ? [$address] : array_map(fn (string $extension) => "{$address}.{$extension}", array_keys(self::MIME));
+        foreach ($names as $name) {
+            if ($path = $this->path($name)) {
+                return $path;
+            }
+        }
+
+        return null;
     }
 
     /** Couverture envoyee depuis le formulaire (deja verifiee par `isImage`). */

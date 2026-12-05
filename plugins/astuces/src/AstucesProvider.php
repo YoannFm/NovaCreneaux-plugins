@@ -20,13 +20,21 @@ class AstucesProvider extends PluginProvider
         $this->siteTips();
 
         $book = fn () => $this->app->make(TipBook::class);
-        $this->homeWidget('Le saviez-vous ?', 'astuces::widget',
-            fn (User $user) => ['tips' => $this->setting('accueil') ? $book()->shownFor($user, PluginTips::HOME) : []], 'bi-lightbulb');
+        $this->homeWidget('Le saviez-vous ?', 'astuces::widget', fn (User $user) => $this->widget($user, PluginTips::HOME, 'accueil'), 'bi-lightbulb');
         $this->dashboardWidget('Le saviez-vous ?', 'astuces::widget', null,
-            fn (User $user) => ['tips' => $this->setting('tableau_de_bord') ? $book()->shownFor($user, PluginTips::ADMIN) : []], 'bi-lightbulb');
+            fn (User $user) => $this->widget($user, PluginTips::ADMIN, 'tableau_de_bord'), 'bi-lightbulb');
         $this->profileWidget('Astuces', 'astuces::profile', fn (User $user) => ['shown' => ! $book()->hiddenFor($user)], 'bi-lightbulb');
 
         $this->listen(UserDeleted::class, fn (UserDeleted $event) => $book()->forget($event->user->id));
+    }
+
+    /** Variables du bloc « Le saviez-vous ? » d'un endroit ; $setting coupe l'endroit (aucune astuce, donc aucune carte). */
+    private function widget(User $user, string $place, string $setting): array
+    {
+        return [
+            'tips' => $this->setting($setting) ? $this->app->make(TipBook::class)->shownFor($user, $place, $this->setting('ordre') === 'hasard') : [],
+            'delay' => $this->setting('defilement'),
+        ];
     }
 
     /** Astuces sur le site lui-meme ; chaque extension declare les siennes. Une astuce deja suivie disparait. */

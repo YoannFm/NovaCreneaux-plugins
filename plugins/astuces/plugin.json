@@ -1,8 +1,8 @@
 {
   "id": "astuces",
   "name": "Astuces",
-  "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, en coupe, et chacun peut les masquer dans Mon profil.",
-  "version": "1.0.0",
+  "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, les réécrit, en coupe, et chacun peut les masquer dans Mon profil.",
+  "version": "1.1.0",
   "api": 6,
   "requires_nova": "1.10.0",
   "authors": [
@@ -35,6 +35,23 @@
       "label": "Montrer les astuces sur le tableau de bord du personnel",
       "type": "boolean",
       "default": true
+    },
+    "ordre": {
+      "label": "Ordre des astuces",
+      "type": "select",
+      "options": {
+        "hasard": "Au hasard à chaque visite",
+        "fixe": "Toujours le même (celles du site et des extensions, puis celles ajoutées ici)"
+      },
+      "default": "hasard"
+    },
+    "defilement": {
+      "label": "Passer à l'astuce suivante toutes les (secondes)",
+      "help": "0 : seulement avec les flèches. Le défilement s'arrête quand la souris ou le clavier est sur l'astuce.",
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 0
     }
   }
 }

@@ -1,0 +1,27 @@
+[
+    {
+        "version": "1.2.1",
+        "title": "Page de présentation",
+        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+    },
+    {
+        "version": "1.2.0",
+        "title": "Import d'un catalogue en CSV",
+        "notes": "## Nouveautés\n- **Import CSV** : le bouton Importer accepte maintenant un fichier CSV, exporté d'un tableur ou d'un logiciel documentaire. La première ligne nomme les colonnes : Titre (obligatoire), Auteur, ISBN ou EAN, Éditeur, Année, Code-barres ou Exemplaire, Quantité. Les autres colonnes sont ignorées.\n- Une ligne par livre ou une ligne par exemplaire : les lignes d'un même livre (même ISBN, ou même titre et même auteur) sont regroupées et leurs codes-barres deviennent des exemplaires.\n- Fichiers d'Excel acceptés tels quels : séparateur point-virgule, virgule ou tabulation, accents conservés.\n- Comme l'import JSON : ajout et mise à jour sans rien supprimer, tout ou rien (une ligne invalide est citée et rien n'est importé). Les couvertures se remplissent ensuite toutes seules.\n\n## Installation\n- Demande NovaCreneaux 1.10.4."
+    },
+    {
+        "version": "1.1.1",
+        "title": "Couvertures affichées sur tous les serveurs",
+        "notes": "## Corrections\n- Les couvertures ne s'affichaient pas sur certains serveurs : le serveur web répondait lui-même aux adresses en .jpg ou .png, sans passer par le site. Elles sont maintenant servies à une adresse sans extension.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+    },
+    {
+        "version": "1.1.0",
+        "title": "Couverture affichée pendant la saisie",
+        "notes": "## Nouveautés\n- « Remplir » montre tout de suite la couverture trouvée d'après l'ISBN, avant l'enregistrement. Une image choisie à la main s'affiche aussi dès qu'elle est sélectionnée.\n- Un livre qui change d'ISBN prend la couverture de ce nouvel ISBN, si elle est trouvée.\n\n## Corrections\n- Le champ Édition rempli d'après l'ISBN ne garde que l'année (les services donnaient parfois une date entière).\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+    },
+    {
+        "version": "1.0.0",
+        "title": "Catalogue et prêts de livres",
+        "notes": "## Nouveautés\n- Un catalogue de livres par ressource (le CDI, une salle), à ouvrir ou fermer ressource par ressource. Fermé, il garde ses livres.\n- Stock compté au choix : une quantité par livre, ou exemplaire par exemplaire avec le code de chacun (cote ou code-barres).\n- Un livre se remplit à partir de son ISBN (titre, auteur, éditeur, édition) : Open Library, puis Google Books. Seul l'ISBN leur est envoyé.\n- Couverture en miniature : téléchargée d'après l'ISBN (Open Library, puis Google Books) et gardée sur le serveur, qui l'affiche lui-même (l'adresse des visiteurs ne part chez personne), ou envoyée à la main. Les livres importés reçoivent la leur peu à peu.\n- Recherche avec suggestions, par titre, auteur ou ISBN.\n- Deux façons de prêter, par ressource : le personnel enregistre chaque prêt, ou chacun réserve en ligne puis vient chercher le livre dans le délai choisi (3 jours par défaut). Durée d'un prêt au choix (15 jours par défaut), prolongeable.\n- Limite de livres en même temps par personne, et par rôle pour les administrateurs. Un livre en retard peut bloquer les réservations en ligne.\n- E-mails personnalisables : réservation (avec la date limite pour venir chercher le livre), rappel avant la date de retour, retard avec relances. Chacun peut refuser les deux premiers dans Mon profil.\n- Import et export du catalogue en .json, pour le reprendre sur un autre site ou depuis un autre logiciel : l'import ajoute et met à jour sans rien supprimer.\n- Page Livres pour chacun (ses livres en cours, les catalogues ouverts) et bloc « Mes livres » sur l'accueil. Bloc du tableau de bord pour le personnel : prêtés, en retard, à remettre.\n- Permission « Gérer les livres et les prêts ». Le personnel délégué ne prête pas aux administrateurs ni au personnel.\n\n## Installation\n- Demande NovaCreneaux 1.10.0.\n- Les rappels, les retards et les réservations expirées passent par la tâche planifiée du serveur."
+    }
+]

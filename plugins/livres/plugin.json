@@ -2,7 +2,7 @@
   "id": "livres",
   "name": "Livres",
   "description": "Un catalogue de livres par ressource (le CDI, une salle) : prêts enregistrés par le personnel ou réservés en ligne, rappels et retards par e-mail, limite par rôle, remplissage par l'ISBN, import et export.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "api": 6,
   "requires_nova": "1.10.4",
   "authors": [

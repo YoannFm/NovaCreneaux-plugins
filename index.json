@@ -1,19 +1,19 @@
 {
-    "generated_at": "2026-12-06T11:26:32+00:00",
+    "generated_at": "2026-12-06T11:44:46+00:00",
     "plugins": [
         {
             "id": "affichage",
             "name": "Écran d'affichage",
             "description": "Écran plein écran à afficher à l'entrée (adresse secrète renouvelable) : places libres de chaque créneau du jour, heure, texte défilant. Sa présentation se construit comme une page dans Paramètres > E-mails, PDF et pages (blocs, couleurs, image de fond).",
-            "version": "2.0.1",
+            "version": "2.0.2",
             "author": "NovaCreneaux",
             "requires_nova": "1.9.2",
             "permissions": [
                 "Gérer l'écran d'affichage"
             ],
-            "tag": "affichage-2.0.1",
-            "archive": "affichage-2.0.1.zip",
-            "size": 69689
+            "tag": "affichage-2.0.2",
+            "archive": "affichage-2.0.2.zip",
+            "size": 69656
         },
         {
             "id": "agenda",

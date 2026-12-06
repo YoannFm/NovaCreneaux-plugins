@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-06T12:11:35+00:00",
+    "generated_at": "2026-12-06T12:13:30+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -97,16 +97,16 @@
             "id": "statistiques",
             "name": "Statistiques",
             "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan par e-mail au rythme choisi. Aucun nom n'est affiché.",
-            "version": "1.3.3",
+            "version": "1.3.4",
             "author": "NovaCreneaux",
             "requires_nova": "1.9.0",
             "permissions": [
                 "Voir les statistiques",
                 "Recevoir le bilan par e-mail"
             ],
-            "tag": "statistiques-1.3.3",
-            "archive": "statistiques-1.3.3.zip",
-            "size": 90179
+            "tag": "statistiques-1.3.4",
+            "archive": "statistiques-1.3.4.zip",
+            "size": 90138
         }
     ]
 }

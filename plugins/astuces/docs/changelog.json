@@ -1,8 +1,13 @@
 [
     {
+        "version": "1.3.3",
+        "title": "Historique des versions corrigé",
+        "notes": "## Corrections\n- L'historique des versions ne parle plus que de cette extension."
+    },
+    {
         "version": "1.3.2",
         "title": "Page de présentation",
-        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+        "notes": "## Nouveautés\n- **Présentation** de l'extension : à quoi elle sert, sa mise en route, des captures d'écran et l'historique de ses versions."
     },
     {
         "version": "1.3.1",
@@ -22,7 +27,7 @@
     {
         "version": "1.2.0",
         "title": "Liens des astuces",
-        "notes": "## Nouveautés\n- Dans le texte d'une astuce, `[texte](adresse)` fait un lien vers l'adresse voulue, autant de fois que nécessaire. `$BASEURL` vaut l'adresse du site : `[l'agenda]($BASEURL/ext/agenda)`. Une adresse web (https://...) ou une page du site (/p/...) fonctionne aussi.\n- Les astuces du site et des extensions ont maintenant un champ Lien, en plus du texte : le lien des mots entre crochets se change sans toucher au texte. « Remettre l'origine » annule les changements.\n- Le texte d'une astuce du site est pré-rempli dans le formulaire : on corrige un mot sans tout retaper.\n- L'export et l'import reprennent les liens changés. Les fichiers des versions précédentes s'importent toujours.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+        "notes": "## Nouveautés\n- Dans le texte d'une astuce, `[texte](adresse)` fait un lien vers l'adresse voulue, autant de fois que nécessaire. `$BASEURL` vaut l'adresse du site : `[réserver]($BASEURL/reserver)`. Une adresse web (https://...) ou une page du site (/p/...) fonctionne aussi.\n- Les astuces du site et des extensions ont maintenant un champ Lien, en plus du texte : le lien des mots entre crochets se change sans toucher au texte. « Remettre l'origine » annule les changements.\n- Le texte d'une astuce du site est pré-rempli dans le formulaire : on corrige un mot sans tout retaper.\n- L'export et l'import reprennent les liens changés. Les fichiers des versions précédentes s'importent toujours.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
     },
     {
         "version": "1.1.0",
@@ -32,6 +37,6 @@
     {
         "version": "1.0.0",
         "title": "Le saviez-vous ?",
-        "notes": "## Nouveautés\n- Des astuces « Le saviez-vous ? » sur l'accueil de chacun et sur le tableau de bord du personnel, une à la fois, avec des flèches pour passer aux autres.\n- Une astuce sans objet n'est pas montrée : la double authentification déjà activée, une page qui n'est pas ouverte à la personne.\n- Les autres extensions ajoutent leurs propres astuces (Agenda 1.1.0, par exemple).\n- Page Astuces de l'administration : couper ou remettre chaque astuce, en ajouter avec un lien, exporter et importer les astuces en .json pour les reprendre sur un autre site. Permission « Gérer les astuces ».\n- Chacun peut masquer les astuces dans Mon profil. Réglages : accueil et tableau de bord, chacun activable.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+        "notes": "## Nouveautés\n- Des astuces « Le saviez-vous ? » sur l'accueil de chacun et sur le tableau de bord du personnel, une à la fois, avec des flèches pour passer aux autres.\n- Une astuce sans objet n'est pas montrée : la double authentification déjà activée, une page qui n'est pas ouverte à la personne.\n- Les extensions peuvent ajouter leurs propres astuces.\n- Page Astuces de l'administration : couper ou remettre chaque astuce, en ajouter avec un lien, exporter et importer les astuces en .json pour les reprendre sur un autre site. Permission « Gérer les astuces ».\n- Chacun peut masquer les astuces dans Mon profil. Réglages : accueil et tableau de bord, chacun activable.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
     }
 ]

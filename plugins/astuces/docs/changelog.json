@@ -1,0 +1,37 @@
+[
+    {
+        "version": "1.3.2",
+        "title": "Page de présentation",
+        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+    },
+    {
+        "version": "1.3.1",
+        "title": "Suppression de plusieurs astuces à la fois",
+        "notes": "## Nouveautés\n- Une case devant chaque astuce, et une case en tête de chaque tableau pour toutes les cocher. « Supprimer les astuces cochées » les supprime en une fois.\n- « Tout supprimer » repart de zéro : les astuces ajoutées sont supprimées, celles du site et des extensions reviennent à l'origine.\n- Une astuce du site ou d'une extension vient de son code et ne peut pas être effacée : supprimée, elle revient à l'origine (texte, lien, et de nouveau affichée). Pour qu'elle n'apparaisse plus, mettez « Affichée » sur Non.\n\n## Installation\n- Demande NovaCreneaux 1.10.2."
+    },
+    {
+        "version": "1.3.0",
+        "title": "Réglages généraux de l'affichage",
+        "notes": "## Nouveautés\n- Nouveau réglage « Cacher une astuce quand elle ne sert plus » (coché par défaut). Décoché, les astuces comme celle sur la double authentification restent affichées à tout le monde, sauf à qui n'a pas accès à la page qu'elles indiquent. Il remplace la case « Toujours afficher » de chaque astuce.\n- Nouveau réglage « Chacun peut masquer les astuces dans Mon profil » (coché par défaut). Décoché, la carte Astuces disparaît de Mon profil et les astuces s'affichent pour tout le monde. Les choix déjà faits sont gardés et reviennent si la case est cochée de nouveau.\n- Les deux réglages sont dans Admin > Extensions > Astuces > Réglages.\n\n## Installation\n- Demande NovaCreneaux 1.10.2.\n- Les cases « Toujours afficher » cochées en 1.2.1 ne sont pas reprises : réglez le nouveau réglage général."
+    },
+    {
+        "version": "1.2.1",
+        "title": "Astuces toujours affichées",
+        "notes": "## Nouveautés\n- Une astuce qui se cache quand elle ne sert plus (double authentification déjà activée, aucune réservation à annuler, etc.) a une case « Toujours afficher » dans son formulaire. Cochée, elle reste affichée à tout le monde, sauf à qui n'a pas accès à la page qu'elle indique.\n- Ce choix part dans l'export et revient à l'import.\n\n## Installation\n- Demande NovaCreneaux 1.10.2."
+    },
+    {
+        "version": "1.2.0",
+        "title": "Liens des astuces",
+        "notes": "## Nouveautés\n- Dans le texte d'une astuce, `[texte](adresse)` fait un lien vers l'adresse voulue, autant de fois que nécessaire. `$BASEURL` vaut l'adresse du site : `[l'agenda]($BASEURL/ext/agenda)`. Une adresse web (https://...) ou une page du site (/p/...) fonctionne aussi.\n- Les astuces du site et des extensions ont maintenant un champ Lien, en plus du texte : le lien des mots entre crochets se change sans toucher au texte. « Remettre l'origine » annule les changements.\n- Le texte d'une astuce du site est pré-rempli dans le formulaire : on corrige un mot sans tout retaper.\n- L'export et l'import reprennent les liens changés. Les fichiers des versions précédentes s'importent toujours.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+    },
+    {
+        "version": "1.1.0",
+        "title": "Modifier et régler les astuces",
+        "notes": "## Nouveautés\n- Chaque astuce se modifie avec le crayon de la page Astuces : celles ajoutées ici (texte, lien, endroit) et le texte de celles du site et des extensions, qui gardent leur lien et leur condition d'affichage. « Texte d'origine » annule la réécriture.\n- Deux nouveaux réglages : l'ordre des astuces (au hasard à chaque visite ou toujours le même) et le passage automatique à l'astuce suivante toutes les N secondes (arrêté sous la souris ou le clavier).\n- L'export et l'import des astuces reprennent aussi les textes réécrits. Un fichier exporté en 1.0.0 s'importe toujours.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+    },
+    {
+        "version": "1.0.0",
+        "title": "Le saviez-vous ?",
+        "notes": "## Nouveautés\n- Des astuces « Le saviez-vous ? » sur l'accueil de chacun et sur le tableau de bord du personnel, une à la fois, avec des flèches pour passer aux autres.\n- Une astuce sans objet n'est pas montrée : la double authentification déjà activée, une page qui n'est pas ouverte à la personne.\n- Les autres extensions ajoutent leurs propres astuces (Agenda 1.1.0, par exemple).\n- Page Astuces de l'administration : couper ou remettre chaque astuce, en ajouter avec un lien, exporter et importer les astuces en .json pour les reprendre sur un autre site. Permission « Gérer les astuces ».\n- Chacun peut masquer les astuces dans Mon profil. Réglages : accueil et tableau de bord, chacun activable.\n\n## Installation\n- Demande NovaCreneaux 1.10.0."
+    }
+]

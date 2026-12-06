@@ -2,7 +2,7 @@
   "id": "presences",
   "name": "Présences",
   "description": "Faire l'appel de chaque séance sur une seule page : présent, absent ou absent justifié, avec une remarque, et le bilan des absences. Export du jour ou d'une période en PDF, CSV ou JSON. Une sanction automatique est possible, désactivée par défaut.",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "api": 4,
   "requires_nova": "1.9.0",
   "authors": [

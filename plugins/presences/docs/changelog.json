@@ -1,8 +1,13 @@
 [
     {
+        "version": "1.2.3",
+        "title": "Historique des versions corrigé",
+        "notes": "## Corrections\n- L'historique des versions ne parle plus que de cette extension."
+    },
+    {
         "version": "1.2.2",
         "title": "Page de présentation",
-        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+        "notes": "## Nouveautés\n- **Présentation** de l'extension : à quoi elle sert, sa mise en route, des captures d'écran et l'historique de ses versions."
     },
     {
         "version": "1.2.1",
@@ -22,6 +27,6 @@
     {
         "version": "1.0.0",
         "title": "Première version",
-        "notes": "## Première version\n- Faire l'appel de chaque séance, suivre les réservations non honorées et, au choix, avertir ou suspendre automatiquement après plusieurs absences."
+        "notes": "## Nouveautés\n- Faire l'appel de chaque séance, suivre les réservations non honorées et, au choix, avertir ou suspendre automatiquement après plusieurs absences."
     }
 ]

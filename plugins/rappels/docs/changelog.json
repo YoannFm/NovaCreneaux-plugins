@@ -1,0 +1,17 @@
+[
+    {
+        "version": "1.1.1",
+        "title": "Page de présentation",
+        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+    },
+    {
+        "version": "1.1.0",
+        "title": "E-mail de rappel personnalisable",
+        "notes": "## Nouveautés\n- **E-mail personnalisable** : l'e-mail de rappel se modifie dans Paramètres > E-mails, PDF et pages."
+    },
+    {
+        "version": "1.0.0",
+        "title": "Première version",
+        "notes": "## Première version\n- Un e-mail rappelle chaque séance réservée, la veille ou le jour même, avec l'heure limite pour annuler. Chacun peut le refuser dans son profil."
+    }
+]

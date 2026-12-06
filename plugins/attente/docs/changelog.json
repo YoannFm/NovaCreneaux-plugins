@@ -1,0 +1,22 @@
+[
+    {
+        "version": "1.1.2",
+        "title": "Page de présentation",
+        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+    },
+    {
+        "version": "1.1.1",
+        "title": "Inscription sur un créneau supprimé retirée",
+        "notes": "## Corrections\n- Une inscription en liste d'attente sur un créneau supprimé est retirée de la liste."
+    },
+    {
+        "version": "1.1.0",
+        "title": "E-mail de place libérée personnalisable",
+        "notes": "## Nouveautés\n- **E-mail personnalisable** : l'e-mail qui annonce une place libérée se modifie dans Paramètres > E-mails, PDF et pages."
+    },
+    {
+        "version": "1.0.0",
+        "title": "Première version",
+        "notes": "## Première version\n- Sur un créneau complet, chacun peut s'inscrire en liste d'attente : dès qu'une place se libère, elle est réservée pour la première personne de la liste, ou celle-ci est prévenue."
+    }
+]

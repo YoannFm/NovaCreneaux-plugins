@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-06T11:17:33+00:00",
+    "generated_at": "2026-12-06T11:21:06+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -71,15 +71,15 @@
             "id": "presences",
             "name": "Présences",
             "description": "Faire l'appel de chaque séance sur une seule page : présent, absent ou absent justifié, avec une remarque, et le bilan des absences. Export du jour ou d'une période en PDF, CSV ou JSON. Une sanction automatique est possible, désactivée par défaut.",
-            "version": "1.2.1",
+            "version": "1.2.2",
             "author": "NovaCreneaux",
             "requires_nova": "1.9.0",
             "permissions": [
                 "Faire l'appel et voir les absences"
             ],
-            "tag": "presences-1.2.1",
-            "archive": "presences-1.2.1.zip",
-            "size": 16089
+            "tag": "presences-1.2.2",
+            "archive": "presences-1.2.2.zip",
+            "size": 96272
         },
         {
             "id": "rappels",

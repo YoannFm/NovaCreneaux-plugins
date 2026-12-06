@@ -1,0 +1,27 @@
+[
+    {
+        "version": "1.2.2",
+        "title": "Page de présentation",
+        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+    },
+    {
+        "version": "1.2.1",
+        "title": "PDF de l'appel limité à 1500 lignes",
+        "notes": "## Corrections\n- Le PDF de l'appel est limité à 1500 lignes, pour ne pas dépasser la mémoire du serveur."
+    },
+    {
+        "version": "1.2.0",
+        "title": "Export de l'appel, PDF personnalisables",
+        "notes": "## Nouveautés\n- **Export de l'appel** en PDF, CSV et JSON.\n- **PDF personnalisables** dans Paramètres > E-mails, PDF et pages."
+    },
+    {
+        "version": "1.1.0",
+        "title": "Une seule page, absences justifiées, sanction au choix",
+        "notes": "## Nouveautés\n- **Une seule page** pour faire l'appel et suivre les absences.\n- **Absences justifiées** : une absence peut être justifiée et ne compte plus.\n- **Sanction au choix** : avertir ou suspendre après plusieurs absences."
+    },
+    {
+        "version": "1.0.0",
+        "title": "Première version",
+        "notes": "## Première version\n- Faire l'appel de chaque séance, suivre les réservations non honorées et, au choix, avertir ou suspendre automatiquement après plusieurs absences."
+    }
+]

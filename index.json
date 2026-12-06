@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-06T11:12:19+00:00",
+    "generated_at": "2026-12-06T11:15:14+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -45,13 +45,13 @@
             "id": "attente",
             "name": "Liste d'attente",
             "description": "Sur un créneau complet, chacun peut s'inscrire en liste d'attente : dès qu'une place se libère, elle est réservée pour la première personne de la liste, ou celle-ci est prévenue.",
-            "version": "1.1.1",
+            "version": "1.1.2",
             "author": "NovaCreneaux",
             "requires_nova": "1.9.0",
             "permissions": [],
-            "tag": "attente-1.1.1",
-            "archive": "attente-1.1.1.zip",
-            "size": 8638
+            "tag": "attente-1.1.2",
+            "archive": "attente-1.1.2.zip",
+            "size": 36287
         },
         {
             "id": "livres",

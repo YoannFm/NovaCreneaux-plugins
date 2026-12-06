@@ -2,7 +2,7 @@
   "id": "agenda",
   "name": "Agenda",
   "description": "Chacun ajoute ses réservations à son agenda (téléphone, Google Agenda, Outlook) avec une adresse personnelle : les nouvelles réservations et les annulations y apparaissent seules.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "api": 3,
   "requires_nova": "1.8.0",
   "authors": ["NovaCreneaux"],

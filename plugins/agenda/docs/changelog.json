@@ -1,17 +1,22 @@
 [
     {
+        "version": "1.1.2",
+        "title": "Historique des versions corrigé",
+        "notes": "## Corrections\n- L'historique des versions ne parle plus que de cette extension."
+    },
+    {
         "version": "1.1.1",
         "title": "Page de présentation",
-        "notes": "## Nouveautés\n- **Page de présentation** : dans Admin > Extensions, le nom de l'extension ouvre sa page, avec des captures d'écran, ce à quoi elle sert, sa mise en route et ses notes de version. Visible à partir de NovaCreneaux 1.10.5 ; rien ne change sur une version plus ancienne."
+        "notes": "## Nouveautés\n- **Présentation** de l'extension : à quoi elle sert, sa mise en route, des captures d'écran et l'historique de ses versions."
     },
     {
         "version": "1.1.0",
         "title": "Astuce « Le saviez-vous ? »",
-        "notes": "## Nouveautés\n- Avec l'extension Astuces, l'accueil rappelle que les réservations peuvent s'ajouter à l'agenda du téléphone, tant que la page Mon agenda n'a pas été ouverte.\n\n## Installation\n- Fonctionne toujours dès NovaCreneaux 1.8.0 ; l'astuce apparaît à partir de NovaCreneaux 1.10.0."
+        "notes": "## Nouveautés\n- Une astuce « Le saviez-vous ? » sur l'accueil rappelle que les réservations peuvent s'ajouter à l'agenda du téléphone, tant que la page Mon agenda n'a pas été ouverte.\n\n## Installation\n- Demande toujours NovaCreneaux 1.8.0 ; l'astuce apparaît à partir de NovaCreneaux 1.10.0."
     },
     {
         "version": "1.0.0",
         "title": "Première version",
-        "notes": "## Première version\n- Chacun ajoute ses réservations à son agenda (téléphone, Google Agenda, Outlook) avec une adresse personnelle : les nouvelles réservations et les annulations y apparaissent seules."
+        "notes": "## Nouveautés\n- Chacun ajoute ses réservations à son agenda (téléphone, Google Agenda, Outlook) avec une adresse personnelle : les nouvelles réservations et les annulations y apparaissent seules."
     }
 ]

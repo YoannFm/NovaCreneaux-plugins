@@ -2,7 +2,7 @@
   "id": "affichage",
   "name": "Écran d'affichage",
   "description": "Écran plein écran à afficher à l'entrée (adresse secrète renouvelable) : places libres de chaque créneau du jour, heure, texte défilant. Sa présentation se construit comme une page dans Paramètres > E-mails, PDF et pages (blocs, couleurs, image de fond).",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "api": 5,
   "requires_nova": "1.9.2",
   "authors": [

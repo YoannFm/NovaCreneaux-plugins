@@ -4,6 +4,7 @@ namespace NovaPlugin\Statistiques;
 
 use App\Events\ReservationCancelled;
 use App\Events\UserDeleted;
+use App\Models\User;
 use App\Plugins\Manifest;
 use App\Plugins\PluginProvider;
 use NovaPlugin\Statistiques\Models\Cancellation;
@@ -28,6 +29,10 @@ class StatistiquesProvider extends PluginProvider
 
         $this->dashboardWidget('Fréquentation de la semaine', 'statistiques::widget', 'voir',
             fn () => ['summary' => WeekSummary::current()], 'bi-graph-up');
+
+        // Fiche d'un compte dans l'administration (API 7) : tendances et calendrier de ses reservations, calcules sur lui
+        $this->userPageWidget('Habitudes de réservation', 'statistiques::user', 'voir',
+            fn (User $user) => ['habits' => AccountHabits::for($user)], 'bi-calendar-heart');
 
         // Chaque heure : l'heure d'envoi est un reglage, lu au moment de la tache (jamais au demarrage du site)
         $this->hourly('bilan', fn () => app(ScheduledReport::class)->sendDue());

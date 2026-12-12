@@ -23,7 +23,13 @@ class TipBook
 
     public function __construct(private PluginTips $tips, private PluginSettings $settings) {}
 
-    /** @return list<string> HTML echappe de chaque astuce : melange, ou celles declarees puis celles ecrites ici ($shuffle faux) */
+    /**
+     * Astuces a montrer, chacune avec son HTML echappe et sa cle. La cle (`{id}.{cle}`) est celle d'une astuce declaree,
+     * sur laquelle on peut voter ; elle est nulle pour une astuce ecrite ici (pas de cle centrale, donc pas de vote).
+     * Melange, ou celles declarees puis celles ecrites ici ($shuffle faux).
+     *
+     * @return list<array{html: string, key: ?string}>
+     */
     public function shownFor(User $user, string $place, bool $shuffle = true): array
     {
         if ($this->hiddenFor($user) || ($place === PluginTips::ADMIN && ! $user->hasAdminAccess())) {
@@ -40,16 +46,18 @@ class TipBook
                 continue;
             }
             $override = $overrides[$tip['id']] ?? null;
-            $declared[] = $override === null || ($override['text'] === null && $override['url'] === null) ? $tip['html']
+            $html = $override === null || ($override['text'] === null && $override['url'] === null) ? $tip['html']
                 : TipText::html($override['text'] ?? $texts[$tip['id']], $override['url'] ?? self::linkOf($tip['html']));
+            $declared[] = ['html' => $html, 'key' => $tip['id']];
         }
-        $custom = CustomTip::where('place', $place)->where('is_active', true)->orderBy('id')->get()->map->html()->all();
-        $html = [...$declared, ...$custom];
+        $custom = CustomTip::where('place', $place)->where('is_active', true)->orderBy('id')->get()
+            ->map(fn (CustomTip $tip) => ['html' => $tip->html(), 'key' => null])->all();
+        $tips = [...$declared, ...$custom];
         if ($shuffle) {
-            shuffle($html);
+            shuffle($tips);
         }
 
-        return $html;
+        return $tips;
     }
 
     /**

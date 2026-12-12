@@ -2,9 +2,9 @@
   "id": "astuces",
   "name": "Astuces",
   "description": "Des astuces « Le saviez-vous ? » sur l'accueil et sur le tableau de bord du personnel, avec des flèches pour passer de l'une à l'autre. Les autres extensions ajoutent les leurs ; l'administration en ajoute, change leur texte et leur lien, en coupe, et peut laisser chacun les masquer dans Mon profil.",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "api": 6,
-  "requires_nova": "1.10.2",
+  "requires_nova": "1.11.0",
   "authors": [
     "NovaCreneaux"
   ],
@@ -33,6 +33,12 @@
     },
     "tableau_de_bord": {
       "label": "Montrer les astuces sur le tableau de bord du personnel",
+      "type": "boolean",
+      "default": true
+    },
+    "votes": {
+      "label": "Boutons j'aime / je n'aime pas sous chaque astuce",
+      "help": "Chaque compte donne un avis (un seul, modifiable) sur une astuce. Les totaux sont visibles dans la page Astuces de l'administration. Décoché : pas de boutons.",
       "type": "boolean",
       "default": true
     },

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Plugins\Manifest;
 use App\Plugins\PluginProvider;
 use App\Plugins\PluginTips;
+use App\Plugins\TipVotes;
 use App\Support\Permission;
 
 class AstucesProvider extends PluginProvider
@@ -32,10 +33,39 @@ class AstucesProvider extends PluginProvider
     /** Variables du bloc « Le saviez-vous ? » d'un endroit ; $setting coupe l'endroit (aucune astuce, donc aucune carte). */
     private function widget(User $user, string $place, string $setting): array
     {
+        $book = $this->app->make(TipBook::class);
+        $shown = $this->setting($setting) ? $book->shownFor($user, $place, $this->setting('ordre') === 'hasard') : [];
+
         return [
-            'tips' => $this->setting($setting) ? $this->app->make(TipBook::class)->shownFor($user, $place, $this->setting('ordre') === 'hasard') : [],
+            'tips' => $this->withVotes($user, $shown),
             'delay' => $this->setting('defilement'),
+            // Rappel du choix de Mon profil, affiche sous les astuces quand l'administration le laisse a chacun
+            'profileHint' => $book->choiceInProfile(),
         ];
+    }
+
+    /**
+     * Ajoute a chaque astuce les totaux de votes et le vote du compte, quand les boutons sont actifs et que l'astuce a
+     * une cle (une astuce ecrite dans l'administration n'a pas de cle centrale : pas de vote).
+     *
+     * @param  list<array{html: string, key: ?string}>  $shown
+     * @return list<array{html: string, key: ?string, up: int, down: int, mine: int}>
+     */
+    private function withVotes(User $user, array $shown): array
+    {
+        $voting = (bool) $this->setting('votes');
+        $keys = $voting ? array_values(array_filter(array_column($shown, 'key'))) : [];
+        $votes = $this->app->make(TipVotes::class);
+        $counts = $votes->counts($keys);
+        $mine = $votes->userVotes($user, $keys);
+
+        return array_map(fn (array $tip) => [
+            'html' => $tip['html'],
+            'key' => $voting ? $tip['key'] : null,
+            'up' => $tip['key'] !== null ? ($counts[$tip['key']]['up'] ?? 0) : 0,
+            'down' => $tip['key'] !== null ? ($counts[$tip['key']]['down'] ?? 0) : 0,
+            'mine' => $tip['key'] !== null ? ($mine[$tip['key']] ?? 0) : 0,
+        ], $shown);
     }
 
     /** Astuces sur le site lui-meme ; chaque extension declare les siennes. Une astuce deja suivie disparait. */

@@ -3,7 +3,9 @@
 namespace NovaPlugin\Astuces\Http;
 
 use App\Plugins\PluginManager;
+use App\Plugins\PluginSettings;
 use App\Plugins\PluginTips;
+use App\Plugins\TipVotes;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,15 +24,18 @@ class TipsController extends Controller
 {
     public function __construct(private TipBook $book, private PluginTips $tips) {}
 
-    public function index(PluginManager $plugins): View
+    public function index(PluginManager $plugins, PluginSettings $settings, TipVotes $votes): View
     {
         $disabled = $this->book->disabledIds();
         $overrides = $this->book->overrides();
+        // Totaux de votes seulement quand les boutons sont actifs ; une astuce maison n'a pas de cle, donc pas de vote
+        $counts = $settings->get('astuces', 'votes') ? $votes->counts(array_column($this->tips->all(), 'id')) : [];
         $declared = array_map(fn (array $tip) => $tip + [
             // Les astuces sur le site lui-meme sont declarees par cette extension
             'source' => $tip['plugin'] === 'astuces' ? 'Site' : ($plugins->loaded($tip['plugin'])?->name() ?? $tip['plugin']),
             'active' => ! in_array($tip['id'], $disabled, true),
             'override' => $overrides[$tip['id']] ?? ['text' => null, 'url' => null],
+            'votes' => $counts[$tip['id']] ?? null,
         ], $this->tips->all());
 
         return view('astuces::admin', [

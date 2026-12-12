@@ -40,6 +40,11 @@
                         {{ $tip['override']['text'] ?? $tip['text'] }}
                         @if($tip['override']['text'] !== null)<div class="small text-muted">Texte changé ici. D'origine : {{ $tip['text'] }}</div>@endif
                         @if($tip['override']['url'] !== null)<div class="small text-muted">Lien changé ici : {{ $tip['override']['url'] }}</div>@endif
+                        @if($tip['votes'])
+                            <div class="small text-muted" title="Avis des comptes sur cette astuce">
+                                <i class="bi bi-hand-thumbs-up"></i> {{ $tip['votes']['up'] }}<i class="bi bi-hand-thumbs-down ms-3"></i> {{ $tip['votes']['down'] }}
+                            </div>
+                        @endif
                         <div class="collapse{{ $failed ? ' show' : '' }} mt-2" id="{{ $row }}-edit">
                             <form method="POST" action="{{ route('admin.plugin.astuces.declared.update') }}" class="row g-2">
                                 @csrf @method('PUT')

@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.4.1",
+        "title": "Compatibilite avec le socle de votes",
+        "notes": "## Corrections\n- Les votes « j'aime / je n'aime pas » s'appuient sur le socle ajoute a NovaCreneaux 1.11.1. L'extension exige desormais cette version : un site reste ainsi a l'abri d'une erreur si le socle n'est pas encore installe.\n\n## Prerequis\n- Necessite NovaCreneaux 1.11.1 ou plus recent."
+    },
+    {
         "version": "1.4.0",
         "title": "Avis sur les astuces",
         "notes": "## Nouveautés\n- Sous chaque astuce « Le saviez-vous ? », deux boutons j'aime / je n'aime pas. Chaque compte donne un seul avis, qu'il peut changer ou retirer d'un clic. Sans JavaScript, les boutons marchent aussi (la page se recharge).\n- Les totaux (pouces en haut et en bas) de chaque astuce s'affichent dans la page Astuces de l'administration, sous le texte de l'astuce.\n- Nouveau réglage « Boutons j'aime / je n'aime pas sous chaque astuce » (coché par défaut), dans Admin > Extensions > Astuces > Réglages. Décoché : plus de boutons ni de totaux.\n- Une astuce ajoutée à la main dans l'administration n'a pas de boutons : seules les astuces du site et des extensions reçoivent des avis.\n\n## Installation\n- Demande NovaCreneaux 1.11.0 (les votes sont rangés dans le site, réutilisables par toute extension d'affichage)."

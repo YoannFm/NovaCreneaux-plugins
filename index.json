@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-12T07:49:54+00:00",
+    "generated_at": "2026-12-12T08:08:05+00:00",
     "plugins": [
         {
             "id": "affichage",
@@ -97,16 +97,16 @@
             "id": "statistiques",
             "name": "Statistiques",
             "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan par e-mail au rythme choisi. Habitudes d'un compte (tendances et calendrier) sur sa fiche. Les statistiques générales n'affichent aucun nom.",
-            "version": "1.4.0",
+            "version": "1.4.1",
             "author": "NovaCreneaux",
             "requires_nova": "1.10.17",
             "permissions": [
                 "Voir les statistiques",
                 "Recevoir le bilan par e-mail"
             ],
-            "tag": "statistiques-1.4.0",
-            "archive": "statistiques-1.4.0.zip",
-            "size": 95151
+            "tag": "statistiques-1.4.1",
+            "archive": "statistiques-1.4.1.zip",
+            "size": 95389
         }
     ]
 }

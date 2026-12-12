@@ -51,7 +51,7 @@ class TipBook
             $declared[] = ['html' => $html, 'key' => $tip['id']];
         }
         $custom = CustomTip::where('place', $place)->where('is_active', true)->orderBy('id')->get()
-            ->map(fn (CustomTip $tip) => ['html' => $tip->html(), 'key' => null])->all();
+            ->map(fn (CustomTip $tip) => ['html' => $tip->html(), 'key' => $tip->tipId()])->all();
         $tips = [...$declared, ...$custom];
         if ($shuffle) {
             shuffle($tips);

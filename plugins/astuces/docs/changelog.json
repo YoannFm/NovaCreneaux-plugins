@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.4.2",
+        "title": "Votes sur les astuces ecrites dans l'administration",
+        "notes": "## Nouveautes\n- Les astuces ajoutees a la main dans l'administration ont elles aussi les boutons j'aime / je n'aime pas, comme les astuces integrees. Leurs totaux apparaissent sur la page Astuces.\n\n## Prerequis\n- Necessite NovaCreneaux 1.11.2 ou plus recent."
+    },
+    {
         "version": "1.4.1",
         "title": "Compatibilite avec le socle de votes",
         "notes": "## Corrections\n- Les votes « j'aime / je n'aime pas » s'appuient sur le socle ajoute a NovaCreneaux 1.11.1. L'extension exige desormais cette version : un site reste ainsi a l'abri d'une erreur si le socle n'est pas encore installe.\n\n## Prerequis\n- Necessite NovaCreneaux 1.11.1 ou plus recent."

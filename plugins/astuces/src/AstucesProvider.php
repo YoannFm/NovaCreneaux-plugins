@@ -9,6 +9,7 @@ use App\Plugins\PluginProvider;
 use App\Plugins\PluginTips;
 use App\Plugins\TipVotes;
 use App\Support\Permission;
+use NovaPlugin\Astuces\Models\CustomTip;
 
 class AstucesProvider extends PluginProvider
 {
@@ -19,6 +20,8 @@ class AstucesProvider extends PluginProvider
         $this->userRoutes('routes/user.php');
         $this->app->singleton(TipBook::class);
         $this->siteTips();
+        // Les astuces ecrites dans l'administration se votent comme les autres : on autorise leurs cles aupres du socle
+        $this->authorizeTipVotes(fn (User $user, string $key) => $this->customTipVisible($user, $key));
 
         $book = fn () => $this->app->make(TipBook::class);
         $this->homeWidget('Le saviez-vous ?', 'astuces::widget', fn (User $user) => $this->widget($user, PluginTips::HOME, 'accueil'), 'bi-lightbulb');
@@ -45,8 +48,8 @@ class AstucesProvider extends PluginProvider
     }
 
     /**
-     * Ajoute a chaque astuce les totaux de votes et le vote du compte, quand les boutons sont actifs et que l'astuce a
-     * une cle (une astuce ecrite dans l'administration n'a pas de cle centrale : pas de vote).
+     * Ajoute a chaque astuce les totaux de votes et le vote du compte, quand les boutons sont actifs. Toutes les
+     * astuces affichees portent une cle (astuces integrees et astuces maison), donc toutes se votent.
      *
      * @param  list<array{html: string, key: ?string}>  $shown
      * @return list<array{html: string, key: ?string, up: int, down: int, mine: int}>
@@ -66,6 +69,20 @@ class AstucesProvider extends PluginProvider
             'down' => $tip['key'] !== null ? ($counts[$tip['key']]['down'] ?? 0) : 0,
             'mine' => $tip['key'] !== null ? ($mine[$tip['key']] ?? 0) : 0,
         ], $shown);
+    }
+
+    /**
+     * Le compte peut-il voter sur une astuce maison ? Elle doit exister, etre affichee, et de l'endroit que le compte
+     * voit (tableau de bord : personnel seulement). Rend null si la cle n'est pas une astuce maison (le socle refuse).
+     */
+    private function customTipVisible(User $user, string $key): ?bool
+    {
+        if (! str_starts_with($key, CustomTip::ID_PREFIX)) {
+            return null;
+        }
+        $tip = CustomTip::where('id', (int) substr($key, strlen(CustomTip::ID_PREFIX)))->where('is_active', true)->first();
+
+        return $tip !== null && ($tip->place !== PluginTips::ADMIN || $user->hasAdminAccess());
     }
 
     /** Astuces sur le site lui-meme ; chaque extension declare les siennes. Une astuce deja suivie disparait. */

@@ -99,6 +99,11 @@
                     <td><input type="checkbox" class="form-check-input" name="tips[]" value="{{ $tip->tipId() }}" form="astuces-selection" aria-label="Cocher cette astuce"></td>
                     <td>
                         {{ $tip->text }}@if($tip->url)<div class="small text-muted">{{ $tip->url }}</div>@endif
+                        @if($counts[$tip->tipId()] ?? null)
+                            <div class="small text-muted" title="Avis des comptes sur cette astuce">
+                                <i class="bi bi-hand-thumbs-up"></i> {{ $counts[$tip->tipId()]['up'] }}<i class="bi bi-hand-thumbs-down ms-3"></i> {{ $counts[$tip->tipId()]['down'] }}
+                            </div>
+                        @endif
                         <div class="collapse{{ $failed ? ' show' : '' }} mt-2" id="edit-astuce-{{ $tip->id }}">
                             <form method="POST" action="{{ route('admin.plugin.astuces.update', $tip) }}" class="row g-2">
                                 @csrf @method('PUT')

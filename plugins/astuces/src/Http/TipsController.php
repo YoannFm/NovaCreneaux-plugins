@@ -28,8 +28,11 @@ class TipsController extends Controller
     {
         $disabled = $this->book->disabledIds();
         $overrides = $this->book->overrides();
-        // Totaux de votes seulement quand les boutons sont actifs ; une astuce maison n'a pas de cle, donc pas de vote
-        $counts = $settings->get('astuces', 'votes') ? $votes->counts(array_column($this->tips->all(), 'id')) : [];
+        $custom = CustomTip::orderBy('place')->orderBy('id')->get();
+        // Totaux de votes seulement quand les boutons sont actifs ; astuces integrees et maison se votent toutes
+        $counts = $settings->get('astuces', 'votes')
+            ? $votes->counts([...array_column($this->tips->all(), 'id'), ...$custom->map->tipId()->all()])
+            : [];
         $declared = array_map(fn (array $tip) => $tip + [
             // Les astuces sur le site lui-meme sont declarees par cette extension
             'source' => $tip['plugin'] === 'astuces' ? 'Site' : ($plugins->loaded($tip['plugin'])?->name() ?? $tip['plugin']),
@@ -40,7 +43,8 @@ class TipsController extends Controller
 
         return view('astuces::admin', [
             'declared' => collect($declared)->groupBy('place'),
-            'custom' => CustomTip::orderBy('place')->orderBy('id')->get(),
+            'custom' => $custom,
+            'counts' => $counts,
             'places' => [PluginTips::HOME => 'Accueil', PluginTips::ADMIN => 'Tableau de bord du personnel'],
         ]);
     }

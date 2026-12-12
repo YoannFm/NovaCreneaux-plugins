@@ -1,44 +1,54 @@
 {{--
     Astuces « Le saviez-vous ? » : une a la fois, fleches pour passer aux autres. Variables : $tips (liste
     [html echappe, key, up, down, mine] ; vide : rien), $delay (secondes entre deux astuces, 0 : fleches seulement ;
-    le defilement s'arrete sous la souris ou le clavier), $profileHint (rappel du choix de Mon profil).
+    le defilement s'arrete sous la souris ou le clavier), $apparence (presentation choisie dans les reglages :
+    simple, grand ou accent ; une valeur vide se lit comme « grand »), $profileHint (rappel du choix de Mon profil).
 --}}
 @if($tips !== [])
 <div data-nc-astuces @if($delay > 0 && count($tips) > 1) data-nc-astuces-delay="{{ $delay }}" @endif>
     @foreach($tips as $tip)
         <div data-nc-astuce @if(! $loop->first) hidden @endif>
-            <p class="mb-0">{!! $tip['html'] !!}</p>
-            @if($tip['key'])
-            <div class="d-flex align-items-center gap-2 mt-2" data-nc-votes>
-                <span class="small text-muted">Cette astuce vous est utile ?</span>
-                @foreach([1 => ['bi-hand-thumbs-up', 'btn-success', "J'aime cette astuce", 'up'], -1 => ['bi-hand-thumbs-down', 'btn-danger', "Je n'aime pas cette astuce", 'down']] as $value => $button)
-                    <form method="POST" action="{{ route('plugin.astuces.vote') }}" class="d-inline" data-nc-vote-form>
-                        @csrf
-                        <input type="hidden" name="key" value="{{ $tip['key'] }}">
-                        <input type="hidden" name="value" value="{{ $value }}">
-                        <button type="submit" class="btn btn-sm {{ $tip['mine'] === $value ? $button[1] : 'btn-outline-secondary' }}"
-                                data-nc-vote-btn="{{ $value }}" aria-pressed="{{ $tip['mine'] === $value ? 'true' : 'false' }}" aria-label="{{ $button[2] }}">
-                            <i class="bi {{ $button[0] }}"></i> <span data-nc-vote-{{ $button[3] }}>{{ $tip[$button[3]] }}</span>
-                        </button>
-                    </form>
-                @endforeach
+            <div @class(['nc-astuce-accent p-3 rounded' => $apparence === 'accent'])>
+                <p @class(['fs-5 lh-base' => $apparence !== 'simple', 'mb-0'])>{!! $tip['html'] !!}</p>
+                @if($tip['key'])
+                <div class="d-flex align-items-center flex-wrap gap-2 mt-3" data-nc-votes>
+                    <span class="small text-muted">Cette astuce vous est utile ?</span>
+                    @foreach([1 => ['bi-hand-thumbs-up', 'btn-success', "J'aime cette astuce", 'up'], -1 => ['bi-hand-thumbs-down', 'btn-danger', "Je n'aime pas cette astuce", 'down']] as $value => $button)
+                        <form method="POST" action="{{ route('plugin.astuces.vote') }}" class="d-inline" data-nc-vote-form>
+                            @csrf
+                            <input type="hidden" name="key" value="{{ $tip['key'] }}">
+                            <input type="hidden" name="value" value="{{ $value }}">
+                            <button type="submit" class="btn btn-sm {{ $tip['mine'] === $value ? $button[1] : 'btn-outline-secondary' }}"
+                                    data-nc-vote-btn="{{ $value }}" aria-pressed="{{ $tip['mine'] === $value ? 'true' : 'false' }}" aria-label="{{ $button[2] }}">
+                                <i class="bi {{ $button[0] }}"></i> <span data-nc-vote-{{ $button[3] }}>{{ $tip[$button[3]] }}</span>
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+                @endif
             </div>
-            @endif
         </div>
     @endforeach
-    @if(count($tips) > 1)
-    <div class="d-flex align-items-center justify-content-end gap-2 mt-3">
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-nc-astuce-move="-1" aria-label="Astuce précédente"><i class="bi bi-chevron-left"></i></button>
-        <span class="small text-muted" data-nc-astuce-count>1 / {{ count($tips) }}</span>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-nc-astuce-move="1" aria-label="Astuce suivante"><i class="bi bi-chevron-right"></i></button>
+    @if(count($tips) > 1 || $profileHint)
+    <div @class(['d-flex align-items-center flex-wrap gap-2 mt-3', 'pt-3 border-top' => $apparence !== 'accent'])>
+        @if($profileHint)
+        <p class="small text-muted mb-0">Vous pouvez désactiver ces astuces dans <a href="{{ route('profile.edit') }}">Mon profil</a>.</p>
+        @endif
+        @if(count($tips) > 1)
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-nc-astuce-move="-1" aria-label="Astuce précédente"><i class="bi bi-chevron-left"></i></button>
+            <span class="small text-muted" data-nc-astuce-count>1 / {{ count($tips) }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-nc-astuce-move="1" aria-label="Astuce suivante"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        @endif
     </div>
-    @endif
-    @if($profileHint)
-    <p class="small text-muted mb-0 mt-3">Vous pouvez désactiver ces astuces dans <a href="{{ route('profile.edit') }}">Mon profil</a>.</p>
     @endif
 </div>
 @once
-<style>[data-nc-astuces] a { color: var(--accent-text); font-weight: 600; }</style>
+<style>
+[data-nc-astuces] a { color: var(--accent-text); font-weight: 600; }
+[data-nc-astuce] .nc-astuce-accent { background: var(--light-bg); border-left: 3px solid var(--accent); }
+</style>
 <script>
 (function () {
     function move(box, step) {

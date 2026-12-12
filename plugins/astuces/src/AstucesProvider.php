@@ -42,6 +42,8 @@ class AstucesProvider extends PluginProvider
         return [
             'tips' => $this->withVotes($user, $shown),
             'delay' => $this->setting('defilement'),
+            // Presentation choisie dans les reglages (simple, grand, accent) ; la vue retombe sur « grand » si vide
+            'apparence' => $this->setting('apparence'),
             // Rappel du choix de Mon profil, affiche sous les astuces quand l'administration le laisse a chacun
             'profileHint' => $book->choiceInProfile(),
         ];

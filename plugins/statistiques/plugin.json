@@ -2,7 +2,7 @@
   "id": "statistiques",
   "name": "Statistiques",
   "description": "Fréquentation par ressource, jour, heure et classe, annulations, export CSV, bloc du tableau de bord et bilan par e-mail au rythme choisi. Habitudes d'un compte (tendances et calendrier) sur sa fiche. Les statistiques générales n'affichent aucun nom.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "api": 7,
   "requires_nova": "1.10.17",
   "authors": [

@@ -70,16 +70,20 @@ final class AccountHabits
         );
     }
 
-    /** Jours de la semaine (1-7) ou au moins une ressource active, avec au moins un creneau actif, est ouverte. */
+    /**
+     * Jours de la semaine (1-7) ou au moins une ressource active, avec au moins un creneau actif, est ouverte.
+     * L'ouverture d'un jour vient de Resource::isOpenOn() (meme regle que le site) : une ressource sans creneau actif
+     * ne compte pas, et un jour ferme sur la ressource (closed_days, enregistre en chaine par le formulaire) est ferme.
+     */
     private static function openWeekdays(): array
     {
-        $resources = Resource::query()->where('is_active', true)
-            ->whereHas('slots', fn ($query) => $query->where('is_active', true))
-            ->get(['id', 'closed_days']);
+        $resources = Resource::query()->where('is_active', true)->whereHas('activeSlots')->get();
+        $monday = CarbonImmutable::today()->startOfWeek(CarbonInterface::MONDAY);
         $open = [];
         foreach (range(1, 7) as $weekday) {
+            $date = $monday->addDays($weekday - 1)->toDateString();
             foreach ($resources as $resource) {
-                if (! in_array($weekday, $resource->closed_days ?? [], true)) {
+                if ($resource->isOpenOn($date)) {
                     $open[$weekday] = true;
                     break;
                 }

@@ -1,5 +1,10 @@
 [
     {
+        "version": "1.4.1",
+        "title": "Jours fermes correctement marques sur la fiche d'un compte",
+        "notes": "## Corrections\n- Sur la fiche d'un compte, le calendrier des habitudes marque desormais « etablissement ferme » les jours ou aucune ressource n'est ouverte, y compris quand une ressource est fermee ce jour-la ou n'a aucun creneau. Ces jours s'affichaient a tort comme ouverts.\n\n## Prerequis\n- Necessite NovaCreneaux 1.10.17 ou plus recent."
+    },
+    {
         "version": "1.4.0",
         "title": "Habitudes de réservation sur la fiche d'un compte",
         "notes": "## Nouveautés\n- **Habitudes d'un compte** sur sa fiche, dans l'administration : tendances (heures et jours de la semaine où le compte réserve le plus) et **calendrier** d'une année, une case par jour (réservé, ouvert sans réservation, établissement fermé).\n- Les statistiques générales n'affichent toujours aucun nom ; ces habitudes ne concernent que le compte affiché, visible seulement par le personnel qui le gère.\n\n## Prérequis\n- Nécessite NovaCreneaux 1.10.17 ou plus récent."

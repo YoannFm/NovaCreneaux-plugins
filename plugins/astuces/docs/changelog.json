@@ -1,6 +1,6 @@
 [
     {
-        "version": "1.4.3",
+        "version": "1.4.4",
         "title": "Apparence de l'astuce reglable par l'administration",
         "notes": "## Nouveautes\n- Nouveau reglage « Apparence de l'astuce » (Admin > Extensions > Astuces > Reglages) : texte simple, texte mis en avant, ou encart d'accent. L'administration choisit la presentation sans toucher au code.\n- La carte « Le saviez-vous ? » est mieux presentee : le rappel de Mon profil et les fleches partagent une meme ligne de pied, au lieu du compteur seul a droite.\n\n## Prerequis\n- Necessite NovaCreneaux 1.11.2 ou plus recent."
     },
